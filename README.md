@@ -4,7 +4,7 @@ WindowsGrid arranges windows on a grid with the mouse. It is built for Windows 1
 [WindowGrid](http://windowgrid.net/) by Joshua Wilding, whose last release dates from 2016.
 
 WindowsGrid is an independent implementation. It shares no code or artwork with WindowGrid and is
-not affiliated with its author.
+not affiliated with its author, nor with Microsoft.
 
 ## Download
 
@@ -76,6 +76,11 @@ To publish a release, push a tag named `v<major>.<minor>`, such as `v1.0` or `v1
 ## Contributing
 
 Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Support the project
+
+WindowsGrid is free. If it helps you, you can support its development with a
+[donation through PayPal](https://paypal.me/Corgei).
 
 ## Acknowledgments
 
