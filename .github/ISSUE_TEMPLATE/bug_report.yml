@@ -1,0 +1,46 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected instead. Check screenshots for private information.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Drag the window of ...
+        2. Hold the right button ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: WindowsGrid version
+      description: Shown under About in the notification area menu.
+      placeholder: v1.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 25H2
+    validations:
+      required: true
+  - type: input
+    id: monitors
+    attributes:
+      label: Monitors
+      description: Resolution, scale and orientation of each monitor.
+      placeholder: 2560x1440 at 100%, 1920x1080 at 125%
+  - type: input
+    id: app
+    attributes:
+      label: Affected program
+      description: The program whose window you dragged, and whether it runs as administrator.

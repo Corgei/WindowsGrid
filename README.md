@@ -6,6 +6,11 @@ WindowsGrid arranges windows on a grid with the mouse. It is built for Windows 1
 WindowsGrid is an independent implementation. It shares no code or artwork with WindowGrid and is
 not affiliated with its author.
 
+## Download
+
+Get `WindowsGrid.exe` from the [latest release](https://github.com/Corgei/WindowsGrid/releases/latest) and
+run it. No installation is needed. The program is not signed, so Windows SmartScreen may show a warning.
+
 ## How to use it
 
 1. Drag a window by its title bar with the left button.
@@ -37,7 +42,6 @@ including Windows Snap.
   administrator.
 - The grid works while the left button drags a window. The keyboard *Move* command in a window's
   system menu is not supported.
-- The update notice reads public GitHub releases. It finds nothing while this repository is private.
 
 ## Privacy
 
@@ -68,3 +72,15 @@ dotnet run --project tests/WindowsGrid.E2E -- artifacts/app/WindowsGrid.exe arti
 | `tests/WindowsGrid.E2E` | Performs the gestures on a real desktop. |
 
 To publish a release, push a tag named `v<major>.<minor>`, such as `v1.0` or `v1.2`.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Acknowledgments
+
+Thanks to Joshua Wilding, whose WindowGrid introduced this way of arranging windows.
+
+## License
+
+WindowsGrid is free software under the [GNU General Public License v3.0](LICENSE).
