@@ -83,4 +83,6 @@ Thanks to Joshua Wilding, whose WindowGrid introduced this way of arranging wind
 
 ## License
 
+Copyright (C) 2026 Corgei and contributors.
+
 WindowsGrid is free software under the [GNU General Public License v3.0](LICENSE).
