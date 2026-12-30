@@ -36,6 +36,17 @@ public class UpdateCheckerTests
     public async Task Compares_the_release_tag(string tag, UpdateStatus expected) =>
         Assert.Equal(expected, (await Check(HttpStatusCode.OK, $$"""{"tag_name":"{{tag}}"}""")).Status);
 
+    [Theory]
+    [InlineData("v1.0", "v1.0")]
+    [InlineData("v1.12", "v1.12")]
+    [InlineData("v1.2.0", "v1.2")]
+    [InlineData("v1.2.3", "v1.2.3")]
+    public void Names_versions_like_release_tags(string tag, string expected)
+    {
+        Assert.True(UpdateChecker.TryParseTag(tag, out var version));
+        Assert.Equal(expected, UpdateChecker.DisplayName(version));
+    }
+
     [Fact]
     public async Task Links_to_the_release_page() =>
         Assert.Equal("https://github.com/o/r/releases/tag/v2.0",

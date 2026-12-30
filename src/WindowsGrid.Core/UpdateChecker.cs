@@ -50,6 +50,10 @@ public sealed class UpdateChecker(HttpClient http, string owner, string reposito
         }
     }
 
+    /// <summary>The name of a version as releases use it, for example "v1.2".</summary>
+    public static string DisplayName(Version version) =>
+        version.Build > 0 ? $"v{version.ToString(3)}" : $"v{version.ToString(2)}";
+
     /// <summary>Reads tags such as "v1.2" and "1.2.3".</summary>
     public static bool TryParseTag(string? tag, out Version version)
     {

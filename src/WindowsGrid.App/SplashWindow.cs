@@ -27,7 +27,7 @@ internal sealed class SplashWindow : Window
         panel.Children.Add(new Image { Source = icon, Width = 48, Height = 48, Margin = new Thickness(0, 0, 16, 0) });
         panel.Children.Add(new TextBlock
         {
-            Text = $"WindowsGrid {App.CurrentVersion.ToString(3)}",
+            Text = $"WindowsGrid {App.CurrentVersionName}",
             FontSize = 22,
             Foreground = Brushes.White,
             VerticalAlignment = VerticalAlignment.Center,

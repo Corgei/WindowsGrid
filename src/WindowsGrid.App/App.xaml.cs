@@ -31,6 +31,8 @@ public partial class App : Application
 
     public static Version CurrentVersion => typeof(App).Assembly.GetName().Version!;
 
+    public static string CurrentVersionName => UpdateChecker.DisplayName(CurrentVersion);
+
     public static Uri RepositoryPage { get; } = new($"https://github.com/{Owner}/{Repository}");
 
     protected override void OnStartup(StartupEventArgs e)
@@ -79,7 +81,7 @@ public partial class App : Application
         _controller.PlacementChanged += (placement, window) => PostOverlay((placement, window));
         _controller.Ended += () => PostOverlay(null);
         _tray = new TrayIcon(this);
-        Log.Write($"Started {CurrentVersion}");
+        Log.Write($"Started {CurrentVersionName}");
 
         if (_settings.ShowSplash && !e.Args.Contains("--no-splash"))
             new SplashWindow().Show();
@@ -118,7 +120,7 @@ public partial class App : Application
     }
 
     public void ShowAbout() => MessageBox.Show(
-        $"WindowsGrid {CurrentVersion.ToString(3)}\n\nArranges windows on a grid with the mouse.\n{RepositoryPage}",
+        $"WindowsGrid {CurrentVersionName}\n\nArranges windows on a grid with the mouse.\n{RepositoryPage}",
         "About WindowsGrid");
 
     /// <summary>Saves new settings and puts them to use at once.</summary>

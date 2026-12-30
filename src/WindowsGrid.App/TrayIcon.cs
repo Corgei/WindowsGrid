@@ -44,7 +44,7 @@ internal sealed class TrayIcon : IDisposable
     {
         RememberUpdate(update);
         _icon.ShowBalloonTip(10_000, "WindowsGrid update",
-            $"Version {update.Latest!.ToString(3)} is available. Click to open the download page.", Forms.ToolTipIcon.Info);
+            $"{UpdateChecker.DisplayName(update.Latest!)} is available. Click to open the download page.", Forms.ToolTipIcon.Info);
     }
 
     public void Dispose()
@@ -57,7 +57,7 @@ internal sealed class TrayIcon : IDisposable
     private void RememberUpdate(UpdateResult update)
     {
         _updatePage = update.Page;
-        _updateItem.Text = $"Get version {update.Latest!.ToString(3)}";
+        _updateItem.Text = $"Get {UpdateChecker.DisplayName(update.Latest!)}";
     }
 
     private void OpenUpdatePage()

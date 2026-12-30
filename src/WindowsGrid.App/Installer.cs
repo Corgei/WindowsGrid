@@ -37,7 +37,7 @@ internal static class Installer
         using var key = Registry.CurrentUser.CreateSubKey(UninstallKey);
         key.SetValue("DisplayName", "WindowsGrid");
         key.SetValue("DisplayIcon", Target);
-        key.SetValue("DisplayVersion", App.CurrentVersion.ToString(3));
+        key.SetValue("DisplayVersion", App.CurrentVersion.ToString(2));
         key.SetValue("InstallLocation", Folder);
         key.SetValue("UninstallString", $"\"{Target}\" --uninstall");
         key.SetValue("NoModify", 1, RegistryValueKind.DWord);

@@ -67,4 +67,4 @@ dotnet run --project tests/WindowsGrid.E2E -- artifacts/app/WindowsGrid.exe arti
 | `tests/WindowsGrid.Core.Tests` | Unit tests. |
 | `tests/WindowsGrid.E2E` | Performs the gestures on a real desktop. |
 
-To publish a release, push a tag such as `v1.0.0`.
+To publish a release, push a tag named `v<major>.<minor>`, such as `v1.0` or `v1.2`.
