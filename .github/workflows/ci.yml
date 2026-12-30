@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Unit tests
+        run: dotnet test tests/WindowsGrid.Core.Tests -c Release
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build
+        run: dotnet build WindowsGrid.slnx -c Release
+      - name: Publish
+        run: >
+          dotnet publish src/WindowsGrid.App -c Release -r win-x64 --self-contained
+          -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o artifacts/app
+      - name: End-to-end test
+        timeout-minutes: 5
+        run: >
+          tests/WindowsGrid.E2E/bin/Release/net10.0-windows/WindowsGrid.E2E.exe
+          artifacts/app/WindowsGrid.exe artifacts/e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e
+          retention-days: 7
+          path: |
+            artifacts/e2e
+            artifacts/app/WindowsGrid.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WindowsGrid-win-x64
+          retention-days: 7
+          path: artifacts/app/WindowsGrid.exe
