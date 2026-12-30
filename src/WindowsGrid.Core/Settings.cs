@@ -26,8 +26,11 @@ public sealed partial class Settings
     public double OverlayOpacity { get; set; } = 0.6;
     public bool BlurBackground { get; set; }
 
-    /// <summary>Draws the overlay above the dragged window instead of behind it.</summary>
-    public bool CoverWindow { get; set; }
+    /// <summary>
+    /// Draws the overlay above the dragged window instead of behind it. On by default, because
+    /// a large window would otherwise hide the cells that are being selected.
+    /// </summary>
+    public bool CoverWindow { get; set; } = true;
 
     public bool ShowSplash { get; set; } = true;
     public bool CheckForUpdates { get; set; } = true;

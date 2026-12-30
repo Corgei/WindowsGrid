@@ -85,11 +85,13 @@ internal static class Program
     {
         Grab();
         press();
+        Check("the grid lies above the window", Desktop.IsOverlayAbove(_target.WindowHandle));
         Desktop.MoveTo(Middle(2, 1));
         release();
         Desktop.MoveTo(Middle(8, 4));
         var expected = _grid.BoundsOf(new CellSpan(2, 1, 8, 4));
         Near("live bounds", expected, Settled(), 0);
+        Check("the grid still lies above the window", Desktop.IsOverlayAbove(_target.WindowHandle));
         if (screenshot is not null)
             Desktop.Screenshot(Path.Combine(_output, screenshot));
         Desktop.Button(Desktop.LeftUp);

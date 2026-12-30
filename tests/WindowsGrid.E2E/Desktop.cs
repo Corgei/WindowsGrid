@@ -29,6 +29,30 @@ internal static unsafe class Desktop
     [DllImport("dwmapi")]
     private static extern int DwmGetWindowAttribute(nint hwnd, uint attribute, Rect* value, uint size);
 
+    [DllImport("user32", CharSet = CharSet.Unicode)]
+    private static extern nint FindWindowW(string? className, string title);
+
+    [DllImport("user32")]
+    private static extern nint GetWindow(nint hwnd, uint command);
+
+    [DllImport("user32")]
+    private static extern int IsWindowVisible(nint hwnd);
+
+    /// <summary>True when the grid overlay is shown and lies above the given window.</summary>
+    public static bool IsOverlayAbove(nint hwnd)
+    {
+        const uint previous = 3;
+        nint overlay = FindWindowW(null, "WindowsGrid overlay");
+        if (overlay == 0 || IsWindowVisible(overlay) == 0)
+            return false;
+        for (nint w = GetWindow(hwnd, previous); w != 0; w = GetWindow(w, previous))
+        {
+            if (w == overlay)
+                return true;
+        }
+        return false;
+    }
+
     public static void MoveTo(PointI to)
     {
         // Small steps, as a hand would make them.

@@ -26,6 +26,13 @@ public class SettingsTests
     }
 
     [Fact]
+    public void The_grid_covers_the_window_unless_turned_off()
+    {
+        Assert.True(Settings.Parse("{}").CoverWindow);
+        Assert.False(Settings.Parse("""{ "coverWindow": false }""").CoverWindow);
+    }
+
+    [Fact]
     public void One_input_never_has_two_jobs()
     {
         var settings = new Settings { ResizeInputs = ["Key:32"], MoveInputs = ["Key:32", "Key:162"] };

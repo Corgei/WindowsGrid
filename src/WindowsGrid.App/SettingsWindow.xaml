@@ -66,7 +66,7 @@
                         TickFrequency="0.05" IsSnapToTickEnabled="True" VerticalAlignment="Center" />
               </DockPanel>
               <CheckBox x:Name="BlurBox" Content="Blur what is behind the grid" />
-              <CheckBox x:Name="CoverBox" Content="Cover the dragged window with the grid" />
+              <CheckBox x:Name="CoverBox" Content="Show the grid above the dragged window" />
             </StackPanel>
           </GroupBox>
         </StackPanel>
