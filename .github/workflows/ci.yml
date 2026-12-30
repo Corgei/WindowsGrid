@@ -13,8 +13,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Unit tests
+        run: dotnet test tests/WindowsGrid.Core.Tests -c Release
+
   windows:
-    runs-on: windows-latest
+    runs-on: windows-2025
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -23,8 +34,6 @@ jobs:
           dotnet-version: 10.0.x
       - name: Build
         run: dotnet build WindowsGrid.slnx -c Release
-      - name: Unit tests
-        run: dotnet test tests/WindowsGrid.Core.Tests -c Release --no-build
       - name: Publish
         run: >
           dotnet publish src/WindowsGrid.App -c Release -r win-x64 --self-contained
