@@ -1,2 +1,70 @@
 # WindowsGrid
-Inspired by WindowGrid at windowgrid.net
+
+WindowsGrid arranges windows on a grid with the mouse. It is built for Windows 11 and inspired by
+[WindowGrid](http://windowgrid.net/) by Joshua Wilding, whose last release dates from 2016.
+
+WindowsGrid is an independent implementation. It shares no code or artwork with WindowGrid and is
+not affiliated with its author.
+
+## How to use it
+
+1. Drag a window by its title bar with the left button.
+2. While dragging, hold the right button and point at the first cell.
+3. Release the right button and drag to size the window.
+4. Release the left button.
+
+| Action while dragging | Default inputs |
+| --- | --- |
+| Pick the first cell, then resize | Right button, Space |
+| Move along the grid without resizing | Middle button, Left Ctrl |
+| Cancel and restore the window | Esc |
+
+All inputs except Esc can be changed in the settings. Dragging without them works as usual,
+including Windows Snap.
+
+## Features
+
+- Grid from 1 x 1 to 64 x 64 cells, 12 x 6 by default, swapped on portrait monitors
+- Multiple monitors with different scale factors
+- Overlay with adjustable colors, opacity and blur
+- Configurable keys and mouse buttons
+- Portable; can also install itself for the current user, without administrator rights
+- Notice when a new version is published on GitHub; nothing is downloaded automatically
+
+## Limitations
+
+- Windows of programs that run as administrator can only be arranged when WindowsGrid also runs as
+  administrator.
+- The grid works while the left button drags a window. The keyboard *Move* command in a window's
+  system menu is not supported.
+- The update notice reads public GitHub releases. It finds nothing while this repository is private.
+
+## Privacy
+
+Low-level mouse and keyboard hooks detect the gesture. Input is neither stored nor sent anywhere.
+The only network request is the update check to `api.github.com`, which can be turned off.
+
+## Build
+
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+
+```powershell
+dotnet build WindowsGrid.slnx
+dotnet test tests/WindowsGrid.Core.Tests
+dotnet publish src/WindowsGrid.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o artifacts/app
+```
+
+The end-to-end test takes over the mouse for about a minute:
+
+```powershell
+dotnet run --project tests/WindowsGrid.E2E -- artifacts/app/WindowsGrid.exe artifacts/e2e
+```
+
+| Project | Contents |
+| --- | --- |
+| `src/WindowsGrid.Core` | Grid, gesture, settings and update check. No Windows dependencies. |
+| `src/WindowsGrid.App` | Input hooks, overlay, notification area icon and settings window. |
+| `tests/WindowsGrid.Core.Tests` | Unit tests. |
+| `tests/WindowsGrid.E2E` | Performs the gestures on a real desktop. |
+
+To publish a release, push a tag such as `v1.0.0`.

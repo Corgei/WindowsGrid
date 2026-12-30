@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WindowsGrid.App/WindowsGrid.App.csproj" />
+    <Project Path="src/WindowsGrid.Core/WindowsGrid.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WindowsGrid.Core.Tests/WindowsGrid.Core.Tests.csproj" />
+    <Project Path="tests/WindowsGrid.E2E/WindowsGrid.E2E.csproj" />
+  </Folder>
+</Solution>
