@@ -47,10 +47,12 @@ jobs:
         if: always()
         with:
           name: e2e
+          retention-days: 7
           path: |
             artifacts/e2e
             artifacts/app/WindowsGrid.log
       - uses: actions/upload-artifact@v4
         with:
           name: WindowsGrid-win-x64
+          retention-days: 7
           path: artifacts/app/WindowsGrid.exe
