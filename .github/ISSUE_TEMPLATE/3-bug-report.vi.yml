@@ -1,0 +1,46 @@
+name: Báo lỗi (Tiếng Việt)
+description: Có chức năng hoạt động không đúng như mong đợi
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Lỗi gì đã xảy ra?
+      description: Mô tả lỗi và kết quả bạn mong đợi. Hãy kiểm tra để ảnh chụp màn hình không lộ thông tin riêng tư.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Các bước để gặp lại lỗi
+      placeholder: |
+        1. Kéo cửa sổ của ...
+        2. Giữ nút chuột phải ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Phiên bản WindowsGrid
+      description: Xem ở mục Giới thiệu, trong menu của biểu tượng WindowsGrid ở khu vực thông báo.
+      placeholder: v1.1
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Phiên bản Windows
+      placeholder: Windows 11 25H2
+    validations:
+      required: true
+  - type: input
+    id: monitors
+    attributes:
+      label: Màn hình
+      description: Độ phân giải, tỷ lệ hiển thị và hướng (ngang hoặc dọc) của từng màn hình.
+      placeholder: 2560x1440 ở 100%, 1920x1080 ở 125%
+  - type: input
+    id: app
+    attributes:
+      label: Chương trình bị ảnh hưởng
+      description: Chương trình có cửa sổ bạn đã kéo, và chương trình đó có chạy với quyền quản trị hay không.

@@ -4,8 +4,8 @@ Thank you for helping. Bug reports, ideas, documentation and code are all welcom
 
 ## Report a bug or suggest a feature
 
-Open an [issue](https://github.com/Corgei/WindowsGrid/issues) and pick a form. Please search existing
-issues first. For questions and early ideas, use
+Open an [issue](https://github.com/Corgei/WindowsGrid/issues) and pick a form, in English or
+Vietnamese. Please search existing issues first. For questions and early ideas, use
 [Discussions](https://github.com/Corgei/WindowsGrid/discussions).
 Report security problems as described in [SECURITY.md](SECURITY.md), not in an issue.
 
@@ -41,7 +41,8 @@ The English texts are in `src/WindowsGrid.Core/Strings.resx`. Each translation i
 - Keep `WindowsGrid.Core` free of Windows-specific code, so that other platforms can reuse it.
 - Add unit tests for changes in `WindowsGrid.Core`.
 - Warnings are treated as errors. Follow `.editorconfig`.
-- Use English in code, comments, commits and discussions. Translations are the only exception.
+- Use English in code, comments, commits and discussions. Translations and the Vietnamese issue
+  forms are the only exceptions.
 - WindowsGrid is an independent implementation. Do not submit code, icons or text taken from WindowGrid
   or from decompiling it.
 
