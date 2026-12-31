@@ -114,6 +114,8 @@ internal static class Program
             {
                 Thread.Sleep(300);
                 Desktop.Screenshot(Path.Combine(_output, $"settings-{language}-{tab}.png"));
+                Check($"tab {tab} fits on the screen", Desktop.VisibleBounds(app.MainWindowHandle).Bottom
+                    <= Screen.PrimaryScreen!.WorkingArea.Bottom);
                 Desktop.Key(Keys.LControlKey, true);
                 Desktop.Key(Keys.Tab, true);
                 Desktop.Key(Keys.Tab, false);

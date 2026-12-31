@@ -81,7 +81,7 @@
                 <Button x:Name="AddResizeButton" Content="{x:Static core:Strings.Settings_Add}" Click="OnAddInput" Margin="0,0,0,6" />
                 <Button x:Name="RemoveResizeButton" Content="{x:Static core:Strings.Settings_Remove}" Click="OnRemoveInput" />
               </StackPanel>
-              <ListBox x:Name="ResizeList" Height="84" />
+              <ListBox x:Name="ResizeList" Height="60" />
             </DockPanel>
           </GroupBox>
           <GroupBox Header="{x:Static core:Strings.Settings_MoveInputs}" Margin="0">
@@ -90,7 +90,7 @@
                 <Button x:Name="AddMoveButton" Content="{x:Static core:Strings.Settings_Add}" Click="OnAddInput" Margin="0,0,0,6" />
                 <Button x:Name="RemoveMoveButton" Content="{x:Static core:Strings.Settings_Remove}" Click="OnRemoveInput" />
               </StackPanel>
-              <ListBox x:Name="MoveList" Height="84" />
+              <ListBox x:Name="MoveList" Height="60" />
             </DockPanel>
           </GroupBox>
           <GroupBox Header="{x:Static core:Strings.Settings_ResetHotkey}" Margin="0,12,0,0">

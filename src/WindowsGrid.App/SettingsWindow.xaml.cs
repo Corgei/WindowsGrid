@@ -1,7 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Threading;
 using WindowsGrid.Core;
 using Forms = System.Windows.Forms;
 
@@ -16,6 +18,7 @@ public partial class SettingsWindow : Window
     {
         InitializeComponent();
         _settings = settings;
+        SizeChanged += (_, _) => Dispatcher.BeginInvoke(StayOnScreen, DispatcherPriority.Loaded);
 
         ColumnsSlider.Value = settings.Columns;
         RowsSlider.Value = settings.Rows;
@@ -40,6 +43,17 @@ public partial class SettingsWindow : Window
     }
 
     private static App App => (App)Application.Current;
+
+    /// <summary>The tabs differ in height. On a small screen the buttons must not end up behind the taskbar.</summary>
+    private void StayOnScreen()
+    {
+        if (!Native.TryGetOuterRect(new WindowInteropHelper(this).Handle, out var rect))
+            return;
+        var area = Native.GetWorkArea(new PointI((rect.Left + rect.Right) / 2, rect.Top));
+        int up = Math.Min(rect.Bottom - area.Bottom, rect.Top - area.Top);
+        if (up > 0)
+            Top -= up / VisualTreeHelper.GetDpi(this).DpiScaleY;
+    }
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
