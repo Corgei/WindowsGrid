@@ -8,9 +8,9 @@ WindowsGrid arranges windows on a grid with the mouse. It is built for Windows 1
 WindowsGrid is an independent implementation. It shares no code or artwork with WindowGrid and is
 not affiliated with its author, nor with Microsoft.
 
-![WindowsGrid places three windows on a grid with the mouse, then returns them to their original size](docs/demo.gif)
+[![WindowsGrid places three windows on a grid with the mouse, then returns them to their original size](docs/demo.gif)](https://youtu.be/5nOPmcgZ9Vg)
 
-*WindowsGrid v1.2, recorded on Windows Server 2025.*
+*WindowsGrid v1.2, recorded on Windows Server 2025.* **[Watch the full video on YouTube](https://youtu.be/5nOPmcgZ9Vg)**
 
 ## Download
 
