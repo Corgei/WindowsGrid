@@ -28,7 +28,7 @@ internal static unsafe partial class Native
     private const uint WS_THICKFRAME = 0x40000;
     private const int WS_EX_TRANSPARENT = 0x20, WS_EX_TOOLWINDOW = 0x80, WS_EX_NOACTIVATE = 0x8000000;
     private const uint GUI_INMOVESIZE = 0x2;
-    private const int SW_RESTORE = 9;
+    private const int SW_SHOWMAXIMIZED = 3, SW_SHOWNOACTIVATE = 4, SW_SHOWMINNOACTIVE = 7, SW_RESTORE = 9;
 
     /// <summary>Marks the input this app injects, so its own hook can tell it apart.</summary>
     public const nuint InjectedMarker = 0x57475244;
@@ -77,6 +77,24 @@ internal static unsafe partial class Native
         public uint Size;
         public Rect Monitor, Work;
         public uint Flags;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MonitorInfoEx
+    {
+        public MonitorInfo Info;
+        public fixed char Device[32];
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct DisplayDevice
+    {
+        public uint Size;
+        public fixed char Name[32];
+        public fixed char Description[128];
+        public uint Flags;
+        public fixed char Id[128];
+        public fixed char Key[128];
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -214,6 +232,27 @@ internal static unsafe partial class Native
     [LibraryImport("user32")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool GetWindowPlacement(nint hwnd, WindowPlacement* placement);
+
+    [LibraryImport("user32", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SetWindowPlacement(nint hwnd, WindowPlacement* placement);
+
+    [LibraryImport("user32")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool EnumDisplayMonitors(
+        nint context, Rect* clip, delegate* unmanaged<nint, nint, Rect*, nint, int> callback, nint data);
+
+    [LibraryImport("user32")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool EnumDisplayDevicesW(char* device, uint index, DisplayDevice* result, uint flags);
+
+    [LibraryImport("kernel32")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool GetProcessTimes(nint process, long* created, long* exited, long* kernel, long* user);
+
+    [LibraryImport("user32")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool SetForegroundWindow(nint hwnd);
 
     [LibraryImport("user32")]
     private static partial nint MonitorFromWindow(nint hwnd, uint flags);
@@ -443,7 +482,8 @@ internal static unsafe partial class Native
         return path.EndsWith(@"\ApplicationFrameHost.exe", StringComparison.OrdinalIgnoreCase) ? GetAppId(hwnd) : path;
     }
 
-    private static string? GetAppId(nint hwnd)
+    /// <summary>The identity that a program gave to a window, or null.</summary>
+    public static string? GetAppId(nint hwnd)
     {
         const ushort unicodeString = 31;
         var appUserModelId = new PropertyKey { Format = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), Id = 5 };
@@ -513,6 +553,120 @@ internal static unsafe partial class Native
         nint monitor = MonitorFromPoint(new Point { X = point.X, Y = point.Y }, nearest);
         return GetDpiForMonitor(monitor, 0, &x, &y) == 0 ? (int)x : 96;
     }
+
+    /// <summary>The monitor that a window is on, or the nearest one.</summary>
+    public static nint GetMonitor(nint hwnd)
+    {
+        const uint nearest = 2;
+        return MonitorFromWindow(hwnd, nearest);
+    }
+
+    /// <summary>All connected monitors.</summary>
+    public static List<(nint Handle, LayoutMonitor Monitor)> GetMonitors()
+    {
+        var handles = new List<nint>();
+        var list = GCHandle.Alloc(handles);
+        try
+        {
+            EnumDisplayMonitors(0, null, &Add, GCHandle.ToIntPtr(list));
+        }
+        finally
+        {
+            list.Free();
+        }
+
+        var monitors = new List<(nint, LayoutMonitor)>();
+        foreach (nint handle in handles)
+        {
+            var info = new MonitorInfoEx { Info = new MonitorInfo { Size = (uint)sizeof(MonitorInfoEx) } };
+            if (!GetMonitorInfoW(handle, (MonitorInfo*)&info))
+                continue;
+            string id = GetMonitorId(info.Device);
+            var work = info.Info.Work;
+            monitors.Add((handle, new LayoutMonitor(id, GetMonitorModel(id), work.Left, work.Top, work.Right, work.Bottom)));
+        }
+        return monitors;
+
+        [UnmanagedCallersOnly]
+        static int Add(nint monitor, nint context, Rect* bounds, nint data)
+        {
+            ((List<nint>)GCHandle.FromIntPtr(data).Target!).Add(monitor);
+            return 1;
+        }
+    }
+
+    /// <returns>For example "\\?\DISPLAY#DEL40A9#5&amp;1a2b&amp;0&amp;UID256#{...}", or an empty string.</returns>
+    private static string GetMonitorId(char* device)
+    {
+        const uint interfaceName = 1, active = 1;
+        for (uint i = 0; ; i++)
+        {
+            var display = new DisplayDevice { Size = (uint)sizeof(DisplayDevice) };
+            if (!EnumDisplayDevicesW(device, i, &display, interfaceName))
+                return "";
+            if ((display.Flags & active) != 0)
+                return new string(display.Id);
+        }
+    }
+
+    /// <summary>The model from the identity of a monitor, with the serial number that the monitor reports.</summary>
+    private static string GetMonitorModel(string id)
+    {
+        string[] parts = id.Split('#');
+        if (parts.Length < 3)
+            return "";
+        const int serial = 12;
+        using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(
+            $@"SYSTEM\CurrentControlSet\Enum\DISPLAY\{parts[1]}\{parts[2]}\Device Parameters");
+        return key?.GetValue("EDID") is byte[] { Length: >= 128 } edid
+            ? $"{parts[1]}:{BitConverter.ToUInt32(edid, serial):X8}"
+            : parts[1];
+    }
+
+    /// <summary>Names a window until it closes. Windows can give its handle to another one later.</summary>
+    public static string? GetInstance(nint hwnd)
+    {
+        const uint queryLimitedInformation = 0x1000;
+        uint id = GetProcessId(hwnd);
+        nint process = OpenProcess(queryLimitedInformation, 0, id);
+        if (process == 0)
+            return null;
+        try
+        {
+            long created, exited, kernel, user;
+            return GetProcessTimes(process, &created, &exited, &kernel, &user) ? $"{hwnd:x}.{id:x}.{created:x}" : null;
+        }
+        finally
+        {
+            CloseHandle(process);
+        }
+    }
+
+    /// <summary>Minimizes a window that returns to the given bounds later.</summary>
+    /// <returns>False when Windows does not allow it.</returns>
+    public static bool Minimize(nint hwnd, RectI bounds)
+    {
+        const uint async = 4, nearest = 2;
+        var middle = new Point { X = (bounds.Left + bounds.Right) / 2, Y = (bounds.Top + bounds.Bottom) / 2 };
+        var info = new MonitorInfo { Size = (uint)sizeof(MonitorInfo) };
+        var placement = new WindowPlacement { Length = (uint)sizeof(WindowPlacement) };
+        if (!GetWindowPlacement(hwnd, &placement) || !GetMonitorInfoW(MonitorFromPoint(middle, nearest), &info))
+            return false;
+        // These coordinates start at the work area, not at the edge of the monitor.
+        int x = info.Work.Left - info.Monitor.Left, y = info.Work.Top - info.Monitor.Top;
+        placement.Normal = new Rect
+        {
+            Left = bounds.Left - x, Top = bounds.Top - y, Right = bounds.Right - x, Bottom = bounds.Bottom - y,
+        };
+        placement.ShowCommand = SW_SHOWMINNOACTIVE;
+        placement.Flags |= async;
+        return SetWindowPlacement(hwnd, &placement);
+    }
+
+    public static void Maximize(nint hwnd) => ShowWindowAsync(hwnd, SW_SHOWMAXIMIZED);
+
+    /// <summary>Ends the minimized or maximized state without activating the window.</summary>
+    public static void RestoreInBackground(nint hwnd) => ShowWindowAsync(hwnd, SW_SHOWNOACTIVATE);
 
     public static bool IsResizable(nint hwnd) => ((uint)GetWindowLongW(hwnd, GWL_STYLE) & WS_THICKFRAME) != 0;
 

@@ -24,7 +24,10 @@ public partial class App : Application
     private DispatcherTimer? _updateTimer;
     private Version? _announced;
     private WindowSizes? _sizes;
-    private HotkeyListener? _hotkey;
+    private WindowLayouts? _layouts;
+    private LayoutStore? _layoutStore;
+    private SaveLayoutWindow? _saveLayoutWindow;
+    private HotkeyListener? _hotkey, _layoutHotkey;
     private UpdateWindow? _updateWindow;
     private Uri? _updateSource;
     private string[] _passOn = [];
@@ -51,7 +54,7 @@ public partial class App : Application
         };
         AppDomain.CurrentDomain.UnhandledException += (_, args) => Log.Write(args.ExceptionObject);
 
-        // Arguments: --no-splash, --settings, --check-updates, --uninstall, --config <file>
+        // Arguments: --no-splash, --settings, --save-layout, --check-updates, --uninstall, --config <file>
         // For the end-to-end test: --update-source <address on this computer>
         // Between two versions during an update: --apply-update <program> --wait-for <process>,
         // --signal <event>, --updated, --update-failed
@@ -107,8 +110,12 @@ public partial class App : Application
             Dispatcher.BeginInvoke(() => _sizes.RememberBeforeGrid(window, bounds));
         _hotkey = new HotkeyListener();
         _hotkey.Pressed += () => ResetWindow(Native.GetForegroundWindow());
+        _layouts = new WindowLayouts(_sizes);
+        _layoutStore = WindowLayouts.LoadStore();
+        _layoutHotkey = new HotkeyListener();
+        _layoutHotkey.Pressed += () => RestoreLayout(_layoutStore.Default);
         _tray = new TrayIcon(this);
-        ResumeHotkey();
+        ResumeHotkeys();
         Log.Write($"Started {CurrentVersionName}");
 
         // An update waits for this sign, so nothing before it may wait for the user.
@@ -127,6 +134,8 @@ public partial class App : Application
             new SplashWindow().Show();
         if (e.Args.Contains("--settings"))
             ShowSettings();
+        if (e.Args.Contains("--save-layout"))
+            ShowSaveLayout();
         if (e.Args.Contains("--check-updates"))
             _tray.CheckForUpdates();
 
@@ -141,6 +150,7 @@ public partial class App : Application
         _controller?.Dispose();
         _sizes?.Dispose();
         _hotkey?.Dispose();
+        _layoutHotkey?.Dispose();
         _tray?.Dispose();
         _http.Dispose();
         base.OnExit(e);
@@ -177,20 +187,120 @@ public partial class App : Application
         _overlay!.Configure(_settings);
         Strings.Use(_settings.Language);
         _tray!.ShowTexts();
-        ResumeHotkey();
+        ResumeHotkeys();
     }
 
     /// <summary>The name of the reset hotkey, or null when there is none.</summary>
     public string? ResetHotkeyName =>
         Hotkey.TryParse(_settings.ResetHotkey, out var hotkey) ? HotkeyListener.DisplayName(hotkey) : null;
 
-    public void PauseHotkey() => _hotkey!.Stop();
+    /// <summary>The name of the hotkey for layouts, or null when there is none.</summary>
+    public string? LayoutHotkeyName =>
+        Hotkey.TryParse(_settings.LayoutHotkey, out var hotkey) ? HotkeyListener.DisplayName(hotkey) : null;
 
-    public void ResumeHotkey()
+    public void PauseHotkeys()
     {
         _hotkey!.Stop();
-        if (Hotkey.TryParse(_settings.ResetHotkey, out var hotkey) && !_hotkey.Listen(hotkey))
+        _layoutHotkey!.Stop();
+    }
+
+    public void ResumeHotkeys()
+    {
+        PauseHotkeys();
+        if (Hotkey.TryParse(_settings.ResetHotkey, out var hotkey) && !_hotkey!.Listen(hotkey))
             _tray!.Notify(Strings.Reset_Title, string.Format(Strings.Reset_HotkeyTaken, ResetHotkeyName), ShowSettings);
+        // Without a layout the key stays free for other programs.
+        if (_layoutStore!.Default is not null && Hotkey.TryParse(_settings.LayoutHotkey, out hotkey)
+            && !_layoutHotkey!.Listen(hotkey))
+            _tray!.Notify(Strings.Layout_Title, string.Format(Strings.Reset_HotkeyTaken, LayoutHotkeyName), ShowSettings);
+    }
+
+    public LayoutStore Layouts => _layoutStore!;
+
+    public bool CanUndoLayout => _layouts!.CanUndo;
+
+    public async void UndoLayout() => await _layouts!.UndoAsync();
+
+    /// <summary>Brings the open windows back to their places, and says what was not possible.</summary>
+    public async void RestoreLayout(WindowLayout? layout)
+    {
+        if (layout is null || await _layouts!.RestoreAsync(layout) is not { } result)
+            return;
+        var lines = new List<string>
+        {
+            result.Placed > 0
+                ? string.Format(Strings.Layout_Done, result.Placed, result.Total)
+                : string.Format(Strings.Layout_NothingMoved, result.Total),
+        };
+        if (result.Missing.Count > 0)
+            lines.Add(string.Format(Strings.Layout_Missing, Shorten(result.Missing)));
+        if (result.Failed.Count > 0)
+            lines.Add(string.Format(Strings.Layout_Failed, Shorten(result.Failed)));
+        if (result.WithoutMonitor > 0)
+            lines.Add(string.Format(Strings.Layout_NoMonitor, result.WithoutMonitor));
+        _tray!.Notify(layout.Name, string.Join("\n", lines), result.Placed > 0 ? UndoLayout : null);
+
+        // Windows cuts long notices off.
+        static string Shorten(IReadOnlyList<string> names)
+        {
+            const int most = 3, longest = 24;
+            string text = string.Join(", ", names.Take(most).Select(n => n.Length > longest ? n[..longest] + "..." : n));
+            return names.Count > most ? $"{text} +{names.Count - most}" : text;
+        }
+    }
+
+    public void ShowSaveLayout()
+    {
+        if (_saveLayoutWindow is null)
+        {
+            _saveLayoutWindow = new SaveLayoutWindow(this, _layoutStore!.FreeName(Strings.Layout_DefaultName));
+            _saveLayoutWindow.Closed += (_, _) => _saveLayoutWindow = null;
+            _saveLayoutWindow.Show();
+        }
+        _saveLayoutWindow.Activate();
+    }
+
+    /// <summary>Saves the places that the chosen windows have now.</summary>
+    /// <returns>False when the user has to change something first.</returns>
+    public bool SaveLayout(Window owner, string name, HashSet<nint> chosen)
+    {
+        if (_layoutStore!.Find(name) is { } old && MessageBox.Show(owner, string.Format(Strings.Layout_Replace, old.Name),
+            Strings.Layout_SaveTitle, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return false;
+        var windows = WindowLayouts.Capture(out var monitors).Where(w => chosen.Contains(w.Handle)).Select(w => w.Window);
+        if (!ChangeLayouts(store => store.Set(new WindowLayout(name, monitors, [.. windows]))))
+            return false;
+        bool usesHotkey = LayoutHotkeyName is not null && _layoutStore.Default == _layoutStore.Find(name);
+        _tray!.Notify(Strings.Layout_Title, usesHotkey
+            ? string.Format(Strings.Layout_Saved, name, LayoutHotkeyName)
+            : string.Format(Strings.Layout_SavedMenu, name));
+        return true;
+    }
+
+    public void DeleteLayout(string name)
+    {
+        if (MessageBox.Show(string.Format(Strings.Layout_Delete, name), Strings.Layout_Title,
+            MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+            ChangeLayouts(store => store.Remove(name));
+    }
+
+    public void ChooseLayout(string name) => ChangeLayouts(store => store.SetDefault(name));
+
+    private bool ChangeLayouts(Action<LayoutStore> change)
+    {
+        try
+        {
+            change(_layoutStore!);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Write(e);
+            MessageBox.Show($"{Strings.Layout_WriteFailed}\n{e.Message}", "WindowsGrid",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
+        }
+        ResumeHotkeys();
+        return true;
     }
 
     /// <summary>Brings a window back to its original size, and explains when that is not possible.</summary>

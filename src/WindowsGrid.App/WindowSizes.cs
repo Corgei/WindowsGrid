@@ -184,7 +184,7 @@ internal sealed class WindowSizes : IDisposable
         }
     }
 
-    private static string? KeyOf(nint window) =>
+    public static string? KeyOf(nint window) =>
         Native.GetProgram(window) is { } program ? OriginalSizes.KeyFor(program, Native.GetClass(window)) : null;
 
     private static int DpiOf(nint window) => Native.GetDpiForWindow(window) is > 0 and var dpi ? (int)dpi : 96;

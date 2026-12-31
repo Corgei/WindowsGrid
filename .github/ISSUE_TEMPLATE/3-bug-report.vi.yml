@@ -23,7 +23,7 @@ body:
     attributes:
       label: Phiên bản WindowsGrid
       description: Xem ở mục Giới thiệu, trong menu của biểu tượng WindowsGrid ở khu vực thông báo.
-      placeholder: v1.1
+      placeholder: v1.3
     validations:
       required: true
   - type: input

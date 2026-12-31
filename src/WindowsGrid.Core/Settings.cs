@@ -25,6 +25,9 @@ public sealed partial class Settings
     /// <summary>Returns the active window to its original size. Empty for none.</summary>
     public string ResetHotkey { get; set; } = "Ctrl+Alt+Key:8";
 
+    /// <summary>Restores the chosen window layout. Empty for none. Only used when a layout is saved.</summary>
+    public string LayoutHotkey { get; set; } = "Ctrl+Alt+Key:36";
+
     public string GridColor { get; set; } = "#FFFFFF";
     public string BackgroundColor { get; set; } = "#101820";
     public string SelectionColor { get; set; } = "#2D9CDB";
@@ -84,6 +87,11 @@ public sealed partial class Settings
 
         if (ResetHotkey != "" && !Hotkey.TryParse(ResetHotkey, out _))
             ResetHotkey = defaults.ResetHotkey;
+        if (LayoutHotkey != "" && !Hotkey.TryParse(LayoutHotkey, out _))
+            LayoutHotkey = defaults.LayoutHotkey;
+        // Only one of them could work.
+        if (LayoutHotkey == ResetHotkey)
+            LayoutHotkey = "";
 
         MoveInputs = ValidInputs(MoveInputs);
         // An input can only do one thing. Resize wins.

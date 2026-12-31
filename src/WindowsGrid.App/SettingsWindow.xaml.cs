@@ -1,7 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Threading;
 using WindowsGrid.Core;
 using Forms = System.Windows.Forms;
 
@@ -16,6 +18,7 @@ public partial class SettingsWindow : Window
     {
         InitializeComponent();
         _settings = settings;
+        SizeChanged += (_, _) => Dispatcher.BeginInvoke(StayOnScreen, DispatcherPriority.Loaded);
 
         ColumnsSlider.Value = settings.Columns;
         RowsSlider.Value = settings.Rows;
@@ -40,6 +43,17 @@ public partial class SettingsWindow : Window
     }
 
     private static App App => (App)Application.Current;
+
+    /// <summary>The tabs differ in height. On a small screen the buttons must not end up behind the taskbar.</summary>
+    private void StayOnScreen()
+    {
+        if (!Native.TryGetOuterRect(new WindowInteropHelper(this).Handle, out var rect))
+            return;
+        var area = Native.GetWorkArea(new PointI((rect.Left + rect.Right) / 2, rect.Top));
+        int up = Math.Min(rect.Bottom - area.Bottom, rect.Top - area.Top);
+        if (up > 0)
+            Top -= up / VisualTreeHelper.GetDpi(this).DpiScaleY;
+    }
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
@@ -147,31 +161,44 @@ public partial class SettingsWindow : Window
     {
         ResizeList.ItemsSource = _settings.ResizeInputs.Select(DisplayName).ToList();
         MoveList.ItemsSource = _settings.MoveInputs.Select(DisplayName).ToList();
-        HotkeyText.Text = Hotkey.TryParse(_settings.ResetHotkey, out var hotkey)
-            ? HotkeyListener.DisplayName(hotkey)
-            : Strings.Settings_HotkeyOff;
+        HotkeyText.Text = HotkeyName(_settings.ResetHotkey);
+        LayoutHotkeyText.Text = HotkeyName(_settings.LayoutHotkey);
     }
+
+    private static string HotkeyName(string value) =>
+        Hotkey.TryParse(value, out var hotkey) ? HotkeyListener.DisplayName(hotkey) : Strings.Settings_HotkeyOff;
 
     private void OnChangeHotkey(object sender, RoutedEventArgs e)
     {
         // The current hotkey must reach the dialog instead of resetting a window.
-        App.PauseHotkey();
+        App.PauseHotkeys();
         try
         {
             var dialog = new InputCaptureWindow(hotkey: true) { Owner = this };
             if (dialog.ShowDialog() == true)
-                _settings.ResetHotkey = dialog.Input!;
+            {
+                bool layout = sender == ChangeLayoutHotkeyButton;
+                if (dialog.Input == (layout ? _settings.ResetHotkey : _settings.LayoutHotkey))
+                    MessageBox.Show(this, Strings.Input_Conflict, "WindowsGrid");
+                else if (layout)
+                    _settings.LayoutHotkey = dialog.Input!;
+                else
+                    _settings.ResetHotkey = dialog.Input!;
+            }
         }
         finally
         {
-            App.ResumeHotkey();
+            App.ResumeHotkeys();
         }
         ShowInputs();
     }
 
     private void OnRemoveHotkey(object sender, RoutedEventArgs e)
     {
-        _settings.ResetHotkey = "";
+        if (sender == RemoveLayoutHotkeyButton)
+            _settings.LayoutHotkey = "";
+        else
+            _settings.ResetHotkey = "";
         ShowInputs();
     }
 

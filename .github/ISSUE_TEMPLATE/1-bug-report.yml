@@ -23,7 +23,7 @@ body:
     attributes:
       label: WindowsGrid version
       description: Shown under About in the notification area menu.
-      placeholder: v1.1
+      placeholder: v1.3
     validations:
       required: true
   - type: input

@@ -34,6 +34,7 @@ internal static class Installer
         File.Copy(AppPaths.Executable, Target, overwrite: true);
         CopyIfMissing(AppPaths.SettingsFile, "settings.json");
         CopyIfMissing(AppPaths.SizesFile, AppPaths.SizesFileName);
+        CopyIfMissing(AppPaths.LayoutsFile, AppPaths.LayoutsFileName);
         CreateShortcut();
 
         using var key = Registry.CurrentUser.CreateSubKey(UninstallKey);
@@ -68,7 +69,11 @@ internal static class Installer
         // A running program cannot delete itself, so a short command does it after exit. It names
         // each file, and rmdir only removes the folder when nothing else is left in it.
         var program = new ProgramFile(Target);
-        string files = string.Join(' ', new[] { "settings.json", AppPaths.SizesFileName, "WindowsGrid.log" }
+        string files = string.Join(' ', new[]
+            {
+                "settings.json", AppPaths.SizesFileName, AppPaths.LayoutsFileName,
+                AppPaths.LayoutsFileName + ".damaged", "WindowsGrid.log",
+            }
             .Select(name => Path.Combine(Folder, name)).Append(Target).Append(program.Previous).Append(program.Download)
             .Select(path => $"\"{path}\""));
         Process.Start(new ProcessStartInfo("cmd.exe",

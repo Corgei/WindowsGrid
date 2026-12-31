@@ -21,7 +21,7 @@ Report security problems as described in [SECURITY.md](SECURITY.md), not in an i
    ```
 
 4. If you changed the gesture, the overlay or window placement, also run the end-to-end test described in
-   the [README](README.md#build). It takes over the mouse for about a minute.
+   the [README](README.md#build). It takes over the mouse for about two minutes.
 5. Open a pull request that says what changed and how you tested it.
 
 ## Translate the interface

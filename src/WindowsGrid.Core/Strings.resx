@@ -96,4 +96,26 @@ Esc cancels.</value></data>
   <data name="Update_NotStarted" xml:space="preserve"><value>The new version did not start.</value></data>
   <data name="Update_Done" xml:space="preserve"><value>WindowsGrid was updated to {0}.</value></data>
   <data name="Update_RolledBack" xml:space="preserve"><value>The update did not work, so {0} is running again.</value></data>
+  <data name="Settings_LayoutHotkey" xml:space="preserve"><value>Layout: restore the chosen window layout</value></data>
+  <data name="Tray_Layouts" xml:space="preserve"><value>Window layouts</value></data>
+  <data name="Tray_NoLayouts" xml:space="preserve"><value>No saved layouts</value></data>
+  <data name="Tray_UndoLayout" xml:space="preserve"><value>Undo last arrangement</value></data>
+  <data name="Tray_SaveLayout" xml:space="preserve"><value>Save current layout...</value></data>
+  <data name="Tray_LayoutHotkey" xml:space="preserve"><value>Layout for the shortcut</value></data>
+  <data name="Tray_DeleteLayout" xml:space="preserve"><value>Delete layout</value></data>
+  <data name="Layout_Title" xml:space="preserve"><value>Window layouts</value></data>
+  <data name="Layout_SaveTitle" xml:space="preserve"><value>Save window layout</value></data>
+  <data name="Layout_Name" xml:space="preserve"><value>_Name</value></data>
+  <data name="Layout_DefaultName" xml:space="preserve"><value>Layout {0}</value></data>
+  <data name="Layout_Windows" xml:space="preserve"><value>Windows in this layout</value></data>
+  <data name="Layout_Replace" xml:space="preserve"><value>A layout named "{0}" already exists. Replace it?</value></data>
+  <data name="Layout_Delete" xml:space="preserve"><value>Delete the layout "{0}"?</value></data>
+  <data name="Layout_WriteFailed" xml:space="preserve"><value>The layouts could not be saved.</value></data>
+  <data name="Layout_Saved" xml:space="preserve"><value>"{0}" was saved. {1} restores it.</value></data>
+  <data name="Layout_SavedMenu" xml:space="preserve"><value>"{0}" was saved. Restore it from this menu.</value></data>
+  <data name="Layout_Done" xml:space="preserve"><value>{0} of {1} windows are in place. Click here to undo.</value></data>
+  <data name="Layout_NothingMoved" xml:space="preserve"><value>None of the {0} windows could be arranged.</value></data>
+  <data name="Layout_Missing" xml:space="preserve"><value>Not open: {0}.</value></data>
+  <data name="Layout_Failed" xml:space="preserve"><value>Could not be moved: {0}.</value></data>
+  <data name="Layout_NoMonitor" xml:space="preserve"><value>On a monitor that is not connected: {0}.</value></data>
 </root>

@@ -19,6 +19,8 @@ internal static class AppPaths
     public static string SettingsFile { get; set; } = Path.Combine(DataFolder, "settings.json");
     public static string SizesFile => Path.Combine(Path.GetDirectoryName(SettingsFile)!, SizesFileName);
     public const string SizesFileName = "original-sizes.json";
+    public static string LayoutsFile => Path.Combine(Path.GetDirectoryName(SettingsFile)!, LayoutsFileName);
+    public const string LayoutsFileName = "layouts.json";
     public static string LogFile { get; } = Path.Combine(DataFolder, "WindowsGrid.log");
 
     private static string FindDataFolder()

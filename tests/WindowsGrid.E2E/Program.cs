@@ -5,7 +5,7 @@ namespace WindowsGrid.E2E;
 
 /// <summary>
 /// Starts WindowsGrid and performs the documented gestures on a real window with real input.
-/// Takes over the mouse for about a minute. With a newer build as the third argument it also
+/// Takes over the mouse for about two minutes. With a newer build as the third argument it also
 /// tests the update, which takes about two minutes more.
 /// Usage: WindowsGrid.E2E WindowsGrid.exe [output folder] [newer WindowsGrid.exe]
 /// </summary>
@@ -81,6 +81,7 @@ internal static class Program
             bystander.Shut();
             _target.Shut();
         }
+        LayoutScenario.Run(Path.GetFullPath(args[0]), _output);
         if (args.Length > 2)
             UpdateScenario.Run(Path.GetFullPath(args[0]), Path.GetFullPath(args[2]), _output);
         Console.WriteLine(_failures == 0 ? "All checks passed." : $"{_failures} checks failed.");
@@ -113,6 +114,8 @@ internal static class Program
             {
                 Thread.Sleep(300);
                 Desktop.Screenshot(Path.Combine(_output, $"settings-{language}-{tab}.png"));
+                Check($"tab {tab} fits on the screen", Desktop.VisibleBounds(app.MainWindowHandle).Bottom
+                    <= Screen.PrimaryScreen!.WorkingArea.Bottom);
                 Desktop.Key(Keys.LControlKey, true);
                 Desktop.Key(Keys.Tab, true);
                 Desktop.Key(Keys.Tab, false);
