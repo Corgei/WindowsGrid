@@ -10,6 +10,8 @@ public sealed partial class Settings
     // Inputs are named "Mouse:Right", "Mouse:Middle", "Mouse:X1", "Mouse:X2", or "Key:<virtual-key code>".
     public const string MouseRight = "Mouse:Right";
     public const string MouseMiddle = "Mouse:Middle";
+    public const string MouseX1 = "Mouse:X1";
+    public const string MouseX2 = "Mouse:X2";
     public const string KeySpace = "Key:32";
     public const string KeyLeftCtrl = "Key:162";
 
@@ -31,6 +33,9 @@ public sealed partial class Settings
     /// a large window would otherwise hide the cells that are being selected.
     /// </summary>
     public bool CoverWindow { get; set; } = true;
+
+    /// <summary>The language of the interface: a code from <see cref="Strings.Languages"/>, or "auto".</summary>
+    public string Language { get; set; } = Strings.Automatic;
 
     public bool ShowSplash { get; set; } = true;
     public bool CheckForUpdates { get; set; } = true;
@@ -76,6 +81,9 @@ public sealed partial class Settings
         GridColor = ValidColor(GridColor, defaults.GridColor);
         BackgroundColor = ValidColor(BackgroundColor, defaults.BackgroundColor);
         SelectionColor = ValidColor(SelectionColor, defaults.SelectionColor);
+
+        if (!Strings.Languages.Any(l => l.Code == Language))
+            Language = Strings.Automatic;
 
         MoveInputs = ValidInputs(MoveInputs);
         // An input can only do one thing. Resize wins.

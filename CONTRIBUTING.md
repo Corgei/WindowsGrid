@@ -22,12 +22,24 @@ issues first. Report security problems as described in [SECURITY.md](SECURITY.md
    the [README](README.md#build). It takes over the mouse for about a minute.
 5. Open a pull request that says what changed and how you tested it.
 
+## Translate the interface
+
+The English texts are in `src/WindowsGrid.Core/Strings.resx`. Each translation is a file beside it, such as
+`Strings.vi.resx` for Vietnamese.
+
+1. Copy `Strings.resx` to `Strings.<language>.resx` and translate the values. Keep the names and
+   placeholders such as `{0}`. An underscore marks the access key of a label.
+2. Add the language to `Strings.Languages` in `Strings.cs`.
+3. Run the unit tests. They report missing texts and placeholders.
+
+`README.vi.md` is the Vietnamese version of `README.md`. `README.md` is the main one, so change it first.
+
 ## Guidelines
 
 - Keep `WindowsGrid.Core` free of Windows-specific code, so that other platforms can reuse it.
 - Add unit tests for changes in `WindowsGrid.Core`.
 - Warnings are treated as errors. Follow `.editorconfig`.
-- Use English in code, comments, commits and discussions.
+- Use English in code, comments, commits and discussions. Translations are the only exception.
 - WindowsGrid is an independent implementation. Do not submit code, icons or text taken from WindowGrid
   or from decompiling it.
 

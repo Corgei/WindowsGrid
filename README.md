@@ -1,5 +1,7 @@
 # WindowsGrid
 
+**English** | [Tiếng Việt](README.vi.md)
+
 WindowsGrid arranges windows on a grid with the mouse. It is built for Windows 11 and inspired by
 [WindowGrid](http://windowgrid.net/) by Joshua Wilding, whose last release dates from 2016.
 
@@ -10,6 +12,32 @@ not affiliated with its author, nor with Microsoft.
 
 Get `WindowsGrid.exe` from the [latest release](https://github.com/Corgei/WindowsGrid/releases/latest) and
 run it. No installation is needed. The program is not signed, so Windows SmartScreen may show a warning.
+
+## System requirements
+
+| | Requirement |
+| --- | --- |
+| Operating system | Windows 11, 64-bit (x64) |
+| .NET | Not needed; the download includes it |
+| Disk space | About 70 MB |
+| Permissions | A standard user account; no administrator rights |
+| Input | A mouse with left and right buttons; a keyboard key can replace the right button |
+| Internet | Only for the optional update check |
+
+What has been tested, and what has not:
+
+| System | Status |
+| --- | --- |
+| Windows 11 x64 | Tested on a PC with build 26300 and two monitors at 100% scale |
+| Windows Server 2025 x64 | Passes the automated end-to-end test |
+| Windows 10 x64, version 1607 or later | Expected to work, not tested |
+| Windows 11 on Arm | Expected to work through x64 emulation, not tested |
+| 32-bit Windows, Windows 8.1 and earlier | Not supported |
+
+On Windows 10, Microsoft [supports .NET 10](https://learn.microsoft.com/dotnet/core/install/windows) only on
+Enterprise and LTSC editions. Other editions of Windows 10
+[reached the end of support](https://learn.microsoft.com/lifecycle/products/windows-10-home-and-pro) on
+October 14, 2025.
 
 ## How to use it
 
@@ -33,6 +61,7 @@ including Windows Snap.
 - Multiple monitors with different scale factors
 - Overlay with adjustable colors, opacity and blur
 - Configurable keys and mouse buttons
+- Interface in English and Vietnamese (from v1.1); follows the language of Windows unless you choose one
 - Portable; can also install itself for the current user, without administrator rights
 - Notice when a new version is published on GitHub; nothing is downloaded automatically
 
@@ -66,7 +95,7 @@ dotnet run --project tests/WindowsGrid.E2E -- artifacts/app/WindowsGrid.exe arti
 
 | Project | Contents |
 | --- | --- |
-| `src/WindowsGrid.Core` | Grid, gesture, settings and update check. No Windows dependencies. |
+| `src/WindowsGrid.Core` | Grid, gesture, settings, update check and interface texts. No Windows dependencies. |
 | `src/WindowsGrid.App` | Input hooks, overlay, notification area icon and settings window. |
 | `tests/WindowsGrid.Core.Tests` | Unit tests. |
 | `tests/WindowsGrid.E2E` | Performs the gestures on a real desktop. |

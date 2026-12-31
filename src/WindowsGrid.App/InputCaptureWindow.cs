@@ -10,7 +10,7 @@ internal sealed class InputCaptureWindow : Window
 {
     public InputCaptureWindow()
     {
-        Title = "Add input";
+        Title = Strings.Input_Title;
         Width = 340;
         Height = 130;
         ResizeMode = ResizeMode.NoResize;
@@ -18,7 +18,7 @@ internal sealed class InputCaptureWindow : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         Content = new TextBlock
         {
-            Text = "Press a key or a mouse button here.\nEsc cancels.",
+            Text = Strings.Input_Prompt,
             TextAlignment = TextAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
         };
@@ -44,8 +44,8 @@ internal sealed class InputCaptureWindow : Window
         {
             MouseButton.Right => Settings.MouseRight,
             MouseButton.Middle => Settings.MouseMiddle,
-            MouseButton.XButton1 => "Mouse:X1",
-            MouseButton.XButton2 => "Mouse:X2",
+            MouseButton.XButton1 => Settings.MouseX1,
+            MouseButton.XButton2 => Settings.MouseX2,
             _ => null,
         };
         if (input is not null)
