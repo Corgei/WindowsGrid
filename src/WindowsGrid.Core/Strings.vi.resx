@@ -50,13 +50,13 @@ Nhấn Esc để hủy.</value></data>
   <data name="Tray_Settings" xml:space="preserve"><value>Cài đặt</value></data>
   <data name="Tray_Enabled" xml:space="preserve"><value>Bật lưới</value></data>
   <data name="Tray_CheckForUpdates" xml:space="preserve"><value>Kiểm tra bản mới</value></data>
-  <data name="Tray_GetUpdate" xml:space="preserve"><value>Tải {0}</value></data>
+  <data name="Tray_GetUpdate" xml:space="preserve"><value>Cập nhật lên {0}</value></data>
   <data name="Tray_About" xml:space="preserve"><value>Giới thiệu</value></data>
   <data name="Tray_Exit" xml:space="preserve"><value>Thoát</value></data>
   <data name="About_Title" xml:space="preserve"><value>Giới thiệu WindowsGrid</value></data>
   <data name="About_Description" xml:space="preserve"><value>Sắp xếp cửa sổ theo lưới bằng chuột.</value></data>
   <data name="Update_Title" xml:space="preserve"><value>Bản cập nhật WindowsGrid</value></data>
-  <data name="Update_Available" xml:space="preserve"><value>Đã có phiên bản {0}. Nhấp để mở trang tải về.</value></data>
+  <data name="Update_Available" xml:space="preserve"><value>Đã có phiên bản {0}. Nhấp để cập nhật.</value></data>
   <data name="Update_UpToDate" xml:space="preserve"><value>Bạn đang dùng phiên bản mới nhất.</value></data>
   <data name="Update_NoRelease" xml:space="preserve"><value>Không tìm thấy bản phát hành công khai nào trên GitHub.</value></data>
   <data name="Update_Failed" xml:space="preserve"><value>Không kiểm tra được bản mới.</value></data>
@@ -66,4 +66,34 @@ Nhấn Esc để hủy.</value></data>
   <data name="Uninstall_Question" xml:space="preserve"><value>Gỡ WindowsGrid và các cài đặt của chương trình khỏi tài khoản này?</value></data>
   <data name="Uninstall_CloseFirst" xml:space="preserve"><value>Hãy thoát WindowsGrid từ biểu tượng ở khay hệ thống trước, rồi thử lại.</value></data>
   <data name="Uninstall_Done" xml:space="preserve"><value>Đã gỡ WindowsGrid.</value></data>
+  <data name="Settings_ResetHotkey" xml:space="preserve"><value>Đặt lại: đưa cửa sổ đang dùng về kích thước ban đầu</value></data>
+  <data name="Settings_Change" xml:space="preserve"><value>Đổi...</value></data>
+  <data name="Settings_HotkeyOff" xml:space="preserve"><value>Không dùng</value></data>
+  <data name="Input_HotkeyPrompt" xml:space="preserve"><value>Nhấn một phím cùng với Ctrl, Alt hoặc Win.
+Nhấn Esc để hủy.</value></data>
+  <data name="Tray_Reset" xml:space="preserve"><value>Đưa cửa sổ về kích thước ban đầu</value></data>
+  <data name="Tray_SetOriginal" xml:space="preserve"><value>Lấy kích thước hiện tại làm ban đầu</value></data>
+  <data name="Tray_NoWindows" xml:space="preserve"><value>Không có cửa sổ nào đang mở</value></data>
+  <data name="Tray_ActiveWindow" xml:space="preserve"><value>Cửa sổ đang dùng: {0}</value></data>
+  <data name="Reset_Title" xml:space="preserve"><value>Kích thước cửa sổ</value></data>
+  <data name="Reset_Approximate" xml:space="preserve"><value>"{0}" đã mở trước WindowsGrid nên được đưa về kích thước trước lần snap hoặc sắp xếp gần nhất.</value></data>
+  <data name="Reset_Unknown" xml:space="preserve"><value>Không biết kích thước ban đầu của "{0}" vì cửa sổ này đã mở trước WindowsGrid. Hãy đóng rồi mở lại một lần, hoặc chọn "Lấy kích thước hiện tại làm ban đầu" trong menu này.</value></data>
+  <data name="Reset_Denied" xml:space="preserve"><value>"{0}" chạy với quyền quản trị nên WindowsGrid không thay đổi được.</value></data>
+  <data name="Reset_NotAWindow" xml:space="preserve"><value>Không thể đặt lại cửa sổ đang dùng.</value></data>
+  <data name="Reset_Set" xml:space="preserve"><value>Đã lấy kích thước hiện tại của "{0}" làm kích thước ban đầu.</value></data>
+  <data name="Reset_HotkeyTaken" xml:space="preserve"><value>Chương trình khác đang dùng {0}. Hãy chọn phím tắt khác trong phần cài đặt.</value></data>
+  <data name="Update_Question" xml:space="preserve"><value>Đã có WindowsGrid {0}. Bạn đang dùng {1}.</value></data>
+  <data name="Update_Details" xml:space="preserve"><value>Dung lượng tải về là {0} MB. WindowsGrid sẽ tự khởi động lại khi tải xong và giữ nguyên cài đặt của bạn. Nếu bản mới không chạy được, bản hiện tại sẽ được khôi phục.</value></data>
+  <data name="Update_Manual" xml:space="preserve"><value>Bản này không tự cập nhật được. Hãy tải bản mới từ GitHub rồi thay tệp chương trình.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Cập nhật ngay</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Để sau</value></data>
+  <data name="Update_Notes" xml:space="preserve"><value>Có gì mới</value></data>
+  <data name="Update_OpenPage" xml:space="preserve"><value>Mở trang tải về</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Đang tải về...</value></data>
+  <data name="Update_Starting" xml:space="preserve"><value>Đang khởi động bản mới...</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Cập nhật không thành công. Chưa có gì bị thay đổi.</value></data>
+  <data name="Update_WrongVersion" xml:space="preserve"><value>Tệp tải về không đúng phiên bản.</value></data>
+  <data name="Update_NotStarted" xml:space="preserve"><value>Bản mới không khởi động được.</value></data>
+  <data name="Update_Done" xml:space="preserve"><value>WindowsGrid đã được cập nhật lên {0}.</value></data>
+  <data name="Update_RolledBack" xml:space="preserve"><value>Cập nhật không thành công nên WindowsGrid đã quay về {0}.</value></data>
 </root>

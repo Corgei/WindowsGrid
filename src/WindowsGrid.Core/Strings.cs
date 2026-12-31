@@ -87,6 +87,35 @@ public static class Strings
     public static string Uninstall_Question => Get();
     public static string Uninstall_CloseFirst => Get();
     public static string Uninstall_Done => Get();
+    public static string Settings_ResetHotkey => Get();
+    public static string Settings_Change => Get();
+    public static string Settings_HotkeyOff => Get();
+    public static string Input_HotkeyPrompt => Get();
+    public static string Tray_Reset => Get();
+    public static string Tray_SetOriginal => Get();
+    public static string Tray_NoWindows => Get();
+    public static string Tray_ActiveWindow => Get();
+    public static string Reset_Title => Get();
+    public static string Reset_Approximate => Get();
+    public static string Reset_Unknown => Get();
+    public static string Reset_Denied => Get();
+    public static string Reset_NotAWindow => Get();
+    public static string Reset_Set => Get();
+    public static string Reset_HotkeyTaken => Get();
+    public static string Update_Question => Get();
+    public static string Update_Details => Get();
+    public static string Update_Manual => Get();
+    public static string Update_Now => Get();
+    public static string Update_Later => Get();
+    public static string Update_Notes => Get();
+    public static string Update_OpenPage => Get();
+    public static string Update_Downloading => Get();
+    public static string Update_Starting => Get();
+    public static string Update_InstallFailed => Get();
+    public static string Update_WrongVersion => Get();
+    public static string Update_NotStarted => Get();
+    public static string Update_Done => Get();
+    public static string Update_RolledBack => Get();
 
     private static string Get([CallerMemberName] string name = "") =>
         Resources.GetString(name, _culture ?? CultureInfo.CurrentUICulture) ?? name;

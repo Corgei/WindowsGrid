@@ -22,6 +22,9 @@ public sealed partial class Settings
     public List<string> ResizeInputs { get; set; } = [MouseRight, KeySpace];
     public List<string> MoveInputs { get; set; } = [MouseMiddle, KeyLeftCtrl];
 
+    /// <summary>Returns the active window to its original size. Empty for none.</summary>
+    public string ResetHotkey { get; set; } = "Ctrl+Alt+Key:8";
+
     public string GridColor { get; set; } = "#FFFFFF";
     public string BackgroundColor { get; set; } = "#101820";
     public string SelectionColor { get; set; } = "#2D9CDB";
@@ -64,13 +67,7 @@ public sealed partial class Settings
 
     public static Settings Load(string path) => File.Exists(path) ? Parse(File.ReadAllText(path)) : new Settings();
 
-    public void Save(string path)
-    {
-        // Write beside the target and swap, so that a crash cannot leave half a file.
-        string temp = path + ".tmp";
-        File.WriteAllText(temp, ToJson());
-        File.Move(temp, path, overwrite: true);
-    }
+    public void Save(string path) => AtomicFile.WriteAllText(path, ToJson());
 
     public void Normalize()
     {
@@ -84,6 +81,9 @@ public sealed partial class Settings
 
         if (!Strings.Languages.Any(l => l.Code == Language))
             Language = Strings.Automatic;
+
+        if (ResetHotkey != "" && !Hotkey.TryParse(ResetHotkey, out _))
+            ResetHotkey = defaults.ResetHotkey;
 
         MoveInputs = ValidInputs(MoveInputs);
         // An input can only do one thing. Resize wins.

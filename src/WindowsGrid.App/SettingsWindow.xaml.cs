@@ -147,6 +147,32 @@ public partial class SettingsWindow : Window
     {
         ResizeList.ItemsSource = _settings.ResizeInputs.Select(DisplayName).ToList();
         MoveList.ItemsSource = _settings.MoveInputs.Select(DisplayName).ToList();
+        HotkeyText.Text = Hotkey.TryParse(_settings.ResetHotkey, out var hotkey)
+            ? HotkeyListener.DisplayName(hotkey)
+            : Strings.Settings_HotkeyOff;
+    }
+
+    private void OnChangeHotkey(object sender, RoutedEventArgs e)
+    {
+        // The current hotkey must reach the dialog instead of resetting a window.
+        App.PauseHotkey();
+        try
+        {
+            var dialog = new InputCaptureWindow(hotkey: true) { Owner = this };
+            if (dialog.ShowDialog() == true)
+                _settings.ResetHotkey = dialog.Input!;
+        }
+        finally
+        {
+            App.ResumeHotkey();
+        }
+        ShowInputs();
+    }
+
+    private void OnRemoveHotkey(object sender, RoutedEventArgs e)
+    {
+        _settings.ResetHotkey = "";
+        ShowInputs();
     }
 
     private static string DisplayName(string input) => input switch

@@ -38,11 +38,15 @@ jobs:
         run: >
           dotnet publish src/WindowsGrid.App -c Release -r win-x64 --self-contained
           -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o artifacts/app
+      - name: Publish a newer version for the update test
+        run: >
+          dotnet publish src/WindowsGrid.App -c Release -r win-x64 --self-contained
+          -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:Version=99.0 -o artifacts/newer
       - name: End-to-end test
-        timeout-minutes: 5
+        timeout-minutes: 8
         run: >
           tests/WindowsGrid.E2E/bin/Release/net10.0-windows/WindowsGrid.E2E.exe
-          artifacts/app/WindowsGrid.exe artifacts/e2e
+          artifacts/app/WindowsGrid.exe artifacts/e2e artifacts/newer/WindowsGrid.exe
       - uses: actions/upload-artifact@v4
         if: always()
         with:

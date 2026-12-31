@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace WindowsGrid.Core;
 
@@ -13,17 +14,30 @@ public enum UpdateStatus
     Failed,
 }
 
-public sealed record UpdateResult(UpdateStatus Status, Version? Latest = null, Uri? Page = null, string? Error = null);
+public sealed record UpdateResult(
+    UpdateStatus Status, Version? Latest = null, Uri? Page = null, string? Error = null, UpdateFile? File = null);
+
+/// <summary>The program file of a release.</summary>
+/// <param name="Address">Where to download it.</param>
+/// <param name="Size">Its size in bytes.</param>
+/// <param name="Sha256">The SHA-256 checksum that GitHub calculated, as 64 hexadecimal digits.</param>
+public sealed record UpdateFile(Uri Address, long Size, string Sha256);
 
 /// <summary>Looks up the latest GitHub release. It only reports; it never downloads or installs.</summary>
-public sealed class UpdateChecker(HttpClient http, string owner, string repository)
+/// <param name="testServer">Replaces GitHub in the end-to-end test.</param>
+public sealed partial class UpdateChecker(HttpClient http, string owner, string repository, Uri? testServer = null)
 {
+    public const string FileName = "WindowsGrid.exe";
+
+    private readonly string _api = testServer?.GetLeftPart(UriPartial.Authority) ?? "https://api.github.com";
+    private readonly string _site = testServer?.GetLeftPart(UriPartial.Authority) ?? "https://github.com";
+
     public async Task<UpdateResult> CheckAsync(Version current, CancellationToken cancel = default)
     {
         try
         {
             using var request = new HttpRequestMessage(
-                HttpMethod.Get, $"https://api.github.com/repos/{owner}/{repository}/releases/latest");
+                HttpMethod.Get, $"{_api}/repos/{owner}/{repository}/releases/latest");
             request.Headers.UserAgent.ParseAdd("WindowsGrid");
             request.Headers.Accept.ParseAdd("application/vnd.github+json");
             using var response = await http.SendAsync(request, cancel).ConfigureAwait(false);
@@ -38,17 +52,40 @@ public sealed class UpdateChecker(HttpClient http, string owner, string reposito
                 return new UpdateResult(UpdateStatus.Failed, Error: $"The release tag '{tag}' is not a version.");
 
             // Build the address from known parts, so a response can never send the user elsewhere.
-            var page = new Uri($"https://github.com/{owner}/{repository}/releases/tag/{Uri.EscapeDataString(tag!)}");
+            string releases = $"{_site}/{owner}/{repository}/releases";
+            string name = Uri.EscapeDataString(tag!);
+            var page = new Uri($"{releases}/tag/{name}");
             return latest > Normalize(current)
-                ? new UpdateResult(UpdateStatus.UpdateAvailable, latest, page)
+                ? new UpdateResult(UpdateStatus.UpdateAvailable, latest, page,
+                    File: FindFile(json.RootElement, new Uri($"{releases}/download/{name}/{FileName}")))
                 : new UpdateResult(UpdateStatus.UpToDate, latest, page);
         }
         catch (Exception e) when (e is HttpRequestException or JsonException or KeyNotFoundException
-            or InvalidOperationException || (e is OperationCanceledException && !cancel.IsCancellationRequested))
+            or InvalidOperationException or FormatException || (e is OperationCanceledException && !cancel.IsCancellationRequested))
         {
             return new UpdateResult(UpdateStatus.Failed, Error: e.Message);
         }
     }
+
+    /// <returns>Null when the release has no program file with a checksum. The user can then only open the page.</returns>
+    private static UpdateFile? FindFile(JsonElement release, Uri address)
+    {
+        if (!release.TryGetProperty("assets", out var assets))
+            return null;
+        foreach (var asset in assets.EnumerateArray())
+        {
+            if (asset.GetProperty("name").GetString() != FileName)
+                continue;
+            string? digest = asset.TryGetProperty("digest", out var value) ? value.GetString() : null;
+            return digest is not null && DigestPattern().IsMatch(digest)
+                ? new UpdateFile(address, asset.GetProperty("size").GetInt64(), digest["sha256:".Length..])
+                : null;
+        }
+        return null;
+    }
+
+    [GeneratedRegex("^sha256:[0-9a-fA-F]{64}$")]
+    private static partial Regex DigestPattern();
 
     /// <summary>The name of a version as releases use it, for example "v1.2".</summary>
     public static string DisplayName(Version version) =>

@@ -50,13 +50,13 @@ Esc cancels.</value></data>
   <data name="Tray_Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="Tray_Enabled" xml:space="preserve"><value>Enabled</value></data>
   <data name="Tray_CheckForUpdates" xml:space="preserve"><value>Check for updates</value></data>
-  <data name="Tray_GetUpdate" xml:space="preserve"><value>Get {0}</value></data>
+  <data name="Tray_GetUpdate" xml:space="preserve"><value>Update to {0}</value></data>
   <data name="Tray_About" xml:space="preserve"><value>About</value></data>
   <data name="Tray_Exit" xml:space="preserve"><value>Exit</value></data>
   <data name="About_Title" xml:space="preserve"><value>About WindowsGrid</value></data>
   <data name="About_Description" xml:space="preserve"><value>Arranges windows on a grid with the mouse.</value></data>
   <data name="Update_Title" xml:space="preserve"><value>WindowsGrid update</value></data>
-  <data name="Update_Available" xml:space="preserve"><value>{0} is available. Click to open the download page.</value></data>
+  <data name="Update_Available" xml:space="preserve"><value>{0} is available. Click to update.</value></data>
   <data name="Update_UpToDate" xml:space="preserve"><value>You have the latest version.</value></data>
   <data name="Update_NoRelease" xml:space="preserve"><value>No public release was found on GitHub.</value></data>
   <data name="Update_Failed" xml:space="preserve"><value>The update check failed.</value></data>
@@ -66,4 +66,34 @@ Esc cancels.</value></data>
   <data name="Uninstall_Question" xml:space="preserve"><value>Remove WindowsGrid and its settings from this account?</value></data>
   <data name="Uninstall_CloseFirst" xml:space="preserve"><value>Close WindowsGrid from its notification area icon first, then try again.</value></data>
   <data name="Uninstall_Done" xml:space="preserve"><value>WindowsGrid was removed.</value></data>
+  <data name="Settings_ResetHotkey" xml:space="preserve"><value>Reset: return the active window to its original size</value></data>
+  <data name="Settings_Change" xml:space="preserve"><value>Change...</value></data>
+  <data name="Settings_HotkeyOff" xml:space="preserve"><value>None</value></data>
+  <data name="Input_HotkeyPrompt" xml:space="preserve"><value>Press a key together with Ctrl, Alt or Win.
+Esc cancels.</value></data>
+  <data name="Tray_Reset" xml:space="preserve"><value>Reset window size</value></data>
+  <data name="Tray_SetOriginal" xml:space="preserve"><value>Use current size as original</value></data>
+  <data name="Tray_NoWindows" xml:space="preserve"><value>No open windows</value></data>
+  <data name="Tray_ActiveWindow" xml:space="preserve"><value>Active window: {0}</value></data>
+  <data name="Reset_Title" xml:space="preserve"><value>Window size</value></data>
+  <data name="Reset_Approximate" xml:space="preserve"><value>"{0}" was already open when WindowsGrid started, so it returned to its size before it was last snapped or arranged.</value></data>
+  <data name="Reset_Unknown" xml:space="preserve"><value>The original size of "{0}" is not known, because it was already open when WindowsGrid started. Close and reopen it once, or choose "Use current size as original" in this menu.</value></data>
+  <data name="Reset_Denied" xml:space="preserve"><value>"{0}" runs as administrator, so WindowsGrid cannot change it.</value></data>
+  <data name="Reset_NotAWindow" xml:space="preserve"><value>The active window cannot be reset.</value></data>
+  <data name="Reset_Set" xml:space="preserve"><value>The current size of "{0}" is now its original size.</value></data>
+  <data name="Reset_HotkeyTaken" xml:space="preserve"><value>Another program already uses {0}. Choose another shortcut in the settings.</value></data>
+  <data name="Update_Question" xml:space="preserve"><value>WindowsGrid {0} is available. You have {1}.</value></data>
+  <data name="Update_Details" xml:space="preserve"><value>The download is {0} MB. WindowsGrid restarts when it is ready and keeps your settings. If the new version does not start, the current one comes back.</value></data>
+  <data name="Update_Manual" xml:space="preserve"><value>This copy cannot update itself. Download the new version from GitHub and replace the program file.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Update now</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Later</value></data>
+  <data name="Update_Notes" xml:space="preserve"><value>What is new</value></data>
+  <data name="Update_OpenPage" xml:space="preserve"><value>Open download page</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Downloading...</value></data>
+  <data name="Update_Starting" xml:space="preserve"><value>Starting the new version...</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>The update failed. Nothing was changed.</value></data>
+  <data name="Update_WrongVersion" xml:space="preserve"><value>The downloaded file is not the expected version.</value></data>
+  <data name="Update_NotStarted" xml:space="preserve"><value>The new version did not start.</value></data>
+  <data name="Update_Done" xml:space="preserve"><value>WindowsGrid was updated to {0}.</value></data>
+  <data name="Update_RolledBack" xml:space="preserve"><value>The update did not work, so {0} is running again.</value></data>
 </root>

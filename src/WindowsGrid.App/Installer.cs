@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using Microsoft.Win32;
+using WindowsGrid.Core;
 
 namespace WindowsGrid.App;
 
@@ -22,16 +23,17 @@ internal static class Installer
 
     /// <summary>A development build has its libraries beside it and cannot be copied as one file.</summary>
     public static bool CanInstall =>
-        !IsInstalledCopy && !File.Exists(Path.ChangeExtension(AppPaths.Executable, ".dll"));
+        !IsInstalledCopy && IsSingleFile;
+
+    public static bool IsSingleFile { get; } = !File.Exists(Path.ChangeExtension(AppPaths.Executable, ".dll"));
 
     /// <summary>Copies the program and returns the path of the installed copy.</summary>
     public static string Install()
     {
         Directory.CreateDirectory(Folder);
         File.Copy(AppPaths.Executable, Target, overwrite: true);
-        string settings = Path.Combine(Folder, "settings.json");
-        if (!File.Exists(settings) && File.Exists(AppPaths.SettingsFile))
-            File.Copy(AppPaths.SettingsFile, settings);
+        CopyIfMissing(AppPaths.SettingsFile, "settings.json");
+        CopyIfMissing(AppPaths.SizesFile, AppPaths.SizesFileName);
         CreateShortcut();
 
         using var key = Registry.CurrentUser.CreateSubKey(UninstallKey);
@@ -45,6 +47,15 @@ internal static class Installer
         return Target;
     }
 
+    /// <summary>Shows the new version in the list of installed programs after an update.</summary>
+    public static void RefreshVersion()
+    {
+        if (!IsInstalledCopy)
+            return;
+        using var key = Registry.CurrentUser.OpenSubKey(UninstallKey, writable: true);
+        key?.SetValue("DisplayVersion", App.CurrentVersion.ToString(2));
+    }
+
     public static void Uninstall()
     {
         if (SystemOptions.StartWithWindows)
@@ -56,8 +67,10 @@ internal static class Installer
 
         // A running program cannot delete itself, so a short command does it after exit. It names
         // each file, and rmdir only removes the folder when nothing else is left in it.
-        string files = string.Join(' ', new[] { "WindowsGrid.exe", "settings.json", "WindowsGrid.log" }
-            .Select(name => $"\"{Path.Combine(Folder, name)}\""));
+        var program = new ProgramFile(Target);
+        string files = string.Join(' ', new[] { "settings.json", AppPaths.SizesFileName, "WindowsGrid.log" }
+            .Select(name => Path.Combine(Folder, name)).Append(Target).Append(program.Previous).Append(program.Download)
+            .Select(path => $"\"{path}\""));
         Process.Start(new ProcessStartInfo("cmd.exe",
             $"/d /c \"timeout /t 3 /nobreak >nul & del /q {files} & rmdir \"{Folder}\"\"")
         {
@@ -65,6 +78,13 @@ internal static class Installer
             UseShellExecute = false,
             WorkingDirectory = Path.GetTempPath(),
         });
+    }
+
+    private static void CopyIfMissing(string source, string name)
+    {
+        string target = Path.Combine(Folder, name);
+        if (!File.Exists(target) && File.Exists(source))
+            File.Copy(source, target);
     }
 
     private static void CreateShortcut()

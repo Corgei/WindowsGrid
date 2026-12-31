@@ -19,10 +19,10 @@ run it. No installation is needed. The program is not signed, so Windows SmartSc
 | --- | --- |
 | Operating system | Windows 11, 64-bit (x64) |
 | .NET | Not needed; the download includes it |
-| Disk space | About 70 MB |
+| Disk space | About 70 MB; an update needs up to 210 MB more for a moment |
 | Permissions | A standard user account; no administrator rights |
 | Input | A mouse with left and right buttons; a keyboard key can replace the right button |
-| Internet | Only for the optional update check |
+| Internet | Only for updates, which are optional |
 
 What has been tested, and what has not:
 
@@ -55,6 +55,19 @@ October 14, 2025.
 All inputs except Esc can be changed in the settings. Dragging without them works as usual,
 including Windows Snap.
 
+### Return a window to its original size
+
+From v1.2, press **Ctrl+Alt+Backspace** to return the active window to the size and position that its
+program first chose. The same command is in the menu of the notification area icon, under *Reset window
+size*, for every open window.
+
+- WindowsGrid notes the bounds when it first sees a window of a program open, and keeps them, because many
+  programs reopen at the size you gave them last. To choose other bounds, arrange the window and pick it
+  under *Use current size as original*.
+- If a window was already open when WindowsGrid started, it returns to its bounds before the grid or
+  Windows Snap changed it. If only you resized it by hand, the original is not known and nothing changes.
+- The shortcut can be changed or removed in the settings.
+
 ## Features
 
 - Grid from 1 x 1 to 64 x 64 cells, 12 x 6 by default, swapped on portrait monitors
@@ -63,7 +76,9 @@ including Windows Snap.
 - Configurable keys and mouse buttons
 - Interface in English and Vietnamese (from v1.1); follows the language of Windows unless you choose one
 - Portable; can also install itself for the current user, without administrator rights
-- Notice when a new version is published on GitHub; nothing is downloaded automatically
+- Returns windows to their original size (from v1.2)
+- Notice when a new version is published on GitHub. From v1.2 it can install the new version; it always asks
+  first
 
 ## Limitations
 
@@ -72,10 +87,27 @@ including Windows Snap.
 - The grid works while the left button drags a window. The keyboard *Move* command in a window's
   system menu is not supported.
 
+## Updates
+
+From v1.2, WindowsGrid can update itself. Versions 1.0 and 1.1 can only open the download page, so replace
+the program file by hand once.
+
+1. Choose *Check for updates* in the menu of the notification area icon, or click the notice.
+2. Choose *Update now*. WindowsGrid downloads the new version and compares it with the SHA-256 checksum that
+   GitHub publishes for the release.
+3. The new version starts and replaces the old one. If it does not start, the old one comes back.
+
+The settings are kept. The previous version stays beside the program as `WindowsGrid.exe.old` until the next
+start. The checksum detects a damaged download. It does not prove who made the file, because the program is
+not signed. If the folder of the program is read-only, WindowsGrid offers the download page instead.
+
 ## Privacy
 
 Low-level mouse and keyboard hooks detect the gesture. Input is neither stored nor sent anywhere.
-The only network request is the update check to `api.github.com`, which can be turned off.
+To return windows to their original size, WindowsGrid keeps the paths of programs and the bounds of their
+windows in `original-sizes.json` beside the settings. This file never leaves your computer.
+The only network requests are the update check at `api.github.com`, which can be turned off, and the download
+of a new version from `github.com` when you ask for it.
 
 ## Build
 
@@ -93,10 +125,13 @@ The end-to-end test takes over the mouse for about a minute:
 dotnet run --project tests/WindowsGrid.E2E -- artifacts/app/WindowsGrid.exe artifacts/e2e
 ```
 
+To test the update as well, publish a second build with `-p:Version=99.0 -o artifacts/newer` and add
+`artifacts/newer/WindowsGrid.exe` as the third argument. This takes about two minutes more.
+
 | Project | Contents |
 | --- | --- |
-| `src/WindowsGrid.Core` | Grid, gesture, settings, update check and interface texts. No Windows dependencies. |
-| `src/WindowsGrid.App` | Input hooks, overlay, notification area icon and settings window. |
+| `src/WindowsGrid.Core` | Grid, gesture, settings, original sizes, updates and interface texts. No Windows dependencies. |
+| `src/WindowsGrid.App` | Input hooks, window control, overlay, notification area icon and dialogs. |
 | `tests/WindowsGrid.Core.Tests` | Unit tests. |
 | `tests/WindowsGrid.E2E` | Performs the gestures on a real desktop. |
 

@@ -43,6 +43,7 @@ internal sealed class DragController : IDisposable
     private GridSession? _session;
     private nint _window;
     private RectI _originalRect;
+    private RectI _normalRect;
     private bool _wasMaximized;
     private bool _releaseInjected;
     private bool _moveLoopEnded;
@@ -88,6 +89,9 @@ internal sealed class DragController : IDisposable
 
     /// <summary>Raised on the input thread when the overlay should show a placement.</summary>
     public event Action<GridPlacement, nint>? PlacementChanged;
+
+    /// <summary>Raised on the input thread before the grid changes a window, with its bounds so far.</summary>
+    public event Action<nint, RectI>? Arranging;
 
     /// <summary>Raised on the input thread when the gesture ends.</summary>
     public event Action? Ended;
@@ -273,6 +277,8 @@ internal sealed class DragController : IDisposable
         _insetsDpi = 0;
         var visible = outer.Expand(Negate(CurrentInsets()));
         _session = new GridSession(LayoutAt, visible, CursorPosition(), phase);
+        if (window == _movingWindow)
+            Arranging?.Invoke(window, _normalRect);
         // The hook must return before input is injected.
         _dispatcher.BeginInvoke(DispatcherPriority.Send, InjectRelease);
         Apply();
@@ -310,6 +316,7 @@ internal sealed class DragController : IDisposable
             {
                 _originalRect = rect;
                 _wasMaximized = Native.IsZoomed(hwnd);
+                _normalRect = Native.TryGetNormalRect(hwnd, out var normal) ? normal : rect;
             }
         }
         else if (type == Native.EVENT_SYSTEM_MOVESIZEEND)

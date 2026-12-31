@@ -93,6 +93,13 @@
               <ListBox x:Name="MoveList" Height="84" />
             </DockPanel>
           </GroupBox>
+          <GroupBox Header="{x:Static core:Strings.Settings_ResetHotkey}" Margin="0,12,0,0">
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="{x:Static core:Strings.Settings_Remove}" Click="OnRemoveHotkey" Margin="6,0,0,0" />
+              <Button DockPanel.Dock="Right" Content="{x:Static core:Strings.Settings_Change}" Click="OnChangeHotkey" Margin="8,0,0,0" />
+              <TextBlock x:Name="HotkeyText" VerticalAlignment="Center" />
+            </DockPanel>
+          </GroupBox>
         </StackPanel>
       </TabItem>
       <TabItem Header="{x:Static core:Strings.Settings_GeneralTab}">
