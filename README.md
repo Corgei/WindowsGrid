@@ -106,6 +106,7 @@ To publish a release, run the **Release** workflow on the Actions page and enter
 ## Contributing
 
 Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+For questions and general feedback, use [Discussions](https://github.com/Corgei/WindowsGrid/discussions).
 
 ## Support the project
 

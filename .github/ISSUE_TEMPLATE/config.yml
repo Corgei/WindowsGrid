@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Question or general feedback
+    url: https://github.com/Corgei/WindowsGrid/discussions
+    about: Ask for help, share how you use WindowsGrid or discuss an early idea.
   - name: Security vulnerability
     url: https://github.com/Corgei/WindowsGrid/security
     about: Please report vulnerabilities privately.
