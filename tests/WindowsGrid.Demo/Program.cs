@@ -22,6 +22,8 @@ internal static class Program
     [DllImport("user32")] private static extern int PostMessageW(nint h, uint m, nint w, nint l);
     [DllImport("user32")] private static extern int SetForegroundWindow(nint h);
 
+    [DllImport("user32")] private static extern int SystemParametersInfoW(uint a, uint p, nint v, uint f);
+
     private static int Main(string[] args)
     {
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
@@ -56,14 +58,16 @@ internal static class Program
         string notes = @"C:\Demo\Notes.txt";
         File.WriteAllText(notes, "Today\r\n\r\n- Review the project plan\r\n- Reply to the design team\r\n- Prepare the weekly report\r\n");
 
+        // Windows 11 moves whole windows. The server edition shows only a frame unless told otherwise.
+        SystemParametersInfoW(0x25, 1, 0, 2);
         var stage = Backdrop.Open(work);
 
         // The programs keep these places, so this is where they open during the recording.
         Windows.Clear();
         OpenAll(folder, notes);
-        Place(Windows["files"], new Rectangle(90, 70, 860, 520));
-        Place(Windows["notes"], new Rectangle(560, 210, 640, 420));
-        Place(Windows["paint"], new Rectangle(760, 330, 760, 480));
+        Place(Windows["files"], new Rectangle(80, 110, 820, 520));
+        Place(Windows["notes"], new Rectangle(880, 80, 620, 340));
+        Place(Windows["paint"], new Rectangle(680, 445, 760, 370));
         Thread.Sleep(700);
         foreach (nint w in Windows.Values)
             PostMessageW(w, 0x10, 0, 0);
@@ -112,10 +116,10 @@ internal static class Program
         Thread.Sleep(1800);
 
         Log("say The grid lies on top, so you always see the cells");
-        Arrange(Windows["paint"], 6, 3, 11, 5, 330);
+        Arrange(Windows["notes"], 6, 0, 11, 2, 260);
         Thread.Sleep(500);
         Log("say Your layout takes seconds");
-        Arrange(Windows["notes"], 6, 0, 11, 2, 260);
+        Arrange(Windows["paint"], 6, 3, 11, 5, 300);
         Thread.Sleep(2200);
         Desktop.Screenshot(Path.Combine(_output, "arranged.png"));
 
