@@ -92,6 +92,8 @@ internal static class Program
         Log("sync");
         Thread.Sleep(1200);
 
+        var original = Windows.ToDictionary(w => w.Key, w => Desktop.VisibleBounds(w.Value));
+
         // First window, slowly, step by step.
         Log("scene place");
         Log("say 1. Drag a window by its title bar");
@@ -118,7 +120,7 @@ internal static class Program
         Log("say The grid lies on top, so you always see the cells");
         Arrange(Windows["notes"], 6, 0, 11, 2, 260);
         Thread.Sleep(500);
-        Log("say Your layout takes seconds");
+        Log("say Repeat for the next window");
         Arrange(Windows["paint"], 6, 3, 11, 5, 300);
         Thread.Sleep(2200);
         Desktop.Screenshot(Path.Combine(_output, "arranged.png"));
@@ -126,7 +128,7 @@ internal static class Program
         Log("scene reset");
         Log("say Ctrl+Alt+Backspace returns a window to its original size");
         Thread.Sleep(900);
-        foreach (string name in new[] { "files", "notes", "paint" })
+        foreach (string name in new[] { "paint", "notes", "files" })
         {
             var b = Desktop.VisibleBounds(Windows[name]);
             Glide(name == "files" ? new PointI(b.Right - 330, b.Top + 18) : new PointI(b.Left + 260, b.Top + 14), 650);
@@ -143,7 +145,8 @@ internal static class Program
             Desktop.Key(Keys.LControlKey, false);
             Log("up K");
             Thread.Sleep(1100);
-            Console.WriteLine($"{name}: {Desktop.VisibleBounds(Windows[name])}");
+            if (Desktop.VisibleBounds(Windows[name]) != original[name])
+                throw new InvalidOperationException($"{name}: {Desktop.VisibleBounds(Windows[name])}, not {original[name]}");
         }
         Thread.Sleep(900);
         Log("end reset");
@@ -160,7 +163,7 @@ internal static class Program
             Desktop.Jump(b.Left + 300, b.Bottom + 30);
             Thread.Sleep(500);
             Log("scene settings-" + language);
-            Log(language == "en" ? "say Choose the grid size, colors, mouse buttons and keys" : "say Speaks English and Vietnamese");
+            Log(language == "en" ? "say Choose the grid size, colors, mouse buttons and keys" : "say Interface in English and Vietnamese");
             Thread.Sleep(language == "en" ? 1800 : 2500);
             // The second tab holds the mouse buttons and keys.
             Glide(new PointI(b.Left + (language == "en" ? 85 : 85), b.Top + 55), 600);
