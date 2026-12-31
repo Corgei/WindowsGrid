@@ -5,7 +5,9 @@ Thank you for helping. Bug reports, ideas, documentation and code are all welcom
 ## Report a bug or suggest a feature
 
 Open an [issue](https://github.com/Corgei/WindowsGrid/issues) and pick a form. Please search existing
-issues first. Report security problems as described in [SECURITY.md](SECURITY.md), not in an issue.
+issues first. For questions and early ideas, use
+[Discussions](https://github.com/Corgei/WindowsGrid/discussions).
+Report security problems as described in [SECURITY.md](SECURITY.md), not in an issue.
 
 ## Change the code
 
