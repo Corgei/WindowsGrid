@@ -2,7 +2,8 @@
 
 **English** | [Tiếng Việt](README.vi.md)
 
-WindowsGrid arranges windows on a grid with the mouse. It is built for Windows 11 and inspired by
+WindowsGrid arranges windows on a grid with the mouse, and brings a saved window layout back with one
+shortcut. It is built for Windows 11 and inspired by
 [WindowGrid](http://windowgrid.net/) by Joshua Wilding, whose last release dates from 2016.
 
 WindowsGrid is an independent implementation. It shares no code or artwork with WindowGrid and is
@@ -15,7 +16,9 @@ not affiliated with its author, nor with Microsoft.
 ## Download
 
 Get `WindowsGrid.exe` from the [latest release](https://github.com/Corgei/WindowsGrid/releases/latest) and
-run it. No installation is needed. The program is not signed, so Windows SmartScreen may show a warning.
+run it. No installation is needed. From v1.3 the download is larger, about 150 MB, because it is no longer
+compressed. In return WindowsGrid needs much less memory: about 50 MB instead of 130 MB when idle, measured on
+Windows 11. The program is not signed, so Windows SmartScreen may show a warning.
 
 ## System requirements
 

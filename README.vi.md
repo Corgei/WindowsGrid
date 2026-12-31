@@ -2,7 +2,8 @@
 
 [English](README.md) | **Tiếng Việt**
 
-WindowsGrid giúp sắp xếp cửa sổ theo lưới bằng chuột. Chương trình được làm cho Windows 11, lấy cảm hứng từ
+WindowsGrid giúp sắp xếp cửa sổ theo lưới bằng chuột, và đưa cả bố cục cửa sổ đã lưu trở lại bằng một phím
+tắt. Chương trình được làm cho Windows 11, lấy cảm hứng từ
 [WindowGrid](http://windowgrid.net/) của Joshua Wilding, có bản phát hành cuối cùng từ năm 2016.
 
 WindowsGrid được viết độc lập, không dùng mã nguồn hay hình ảnh nào của WindowGrid, và không liên kết với
@@ -15,7 +16,8 @@ tác giả của WindowGrid hay với Microsoft.
 ## Tải về
 
 Tải `WindowsGrid.exe` từ [bản phát hành mới nhất](https://github.com/Corgei/WindowsGrid/releases/latest) rồi
-chạy, không cần cài đặt. Chương trình chưa có chữ ký số nên Windows SmartScreen có thể hiện cảnh báo.
+chạy, không cần cài đặt. Từ v1.3, tệp tải về lớn hơn, khoảng 150 MB, vì không còn được nén. Đổi lại, WindowsGrid
+dùng ít RAM hơn nhiều: khoảng 50 MB thay vì 130 MB khi để yên, đo trên Windows 11. Chương trình chưa có chữ ký số nên Windows SmartScreen có thể hiện cảnh báo.
 
 ## Yêu cầu hệ thống
 
