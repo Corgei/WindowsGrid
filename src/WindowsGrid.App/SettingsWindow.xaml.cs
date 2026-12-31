@@ -23,6 +23,9 @@ public partial class SettingsWindow : Window
         OpacitySlider.Value = settings.OverlayOpacity;
         BlurBox.IsChecked = settings.BlurBackground;
         CoverBox.IsChecked = settings.CoverWindow;
+        LanguageBox.ItemsSource = Strings.Languages.Select(l => KeyValuePair.Create(l.Code, l.Name))
+            .Prepend(KeyValuePair.Create(Strings.Automatic, Strings.Settings_LanguageAuto)).ToList();
+        LanguageBox.SelectedValue = settings.Language;
         SplashBox.IsChecked = settings.ShowSplash;
         UpdateBox.IsChecked = settings.CheckForUpdates;
         ShowColor(GridColorButton, settings.GridColor);
@@ -54,6 +57,7 @@ public partial class SettingsWindow : Window
         _settings.OverlayOpacity = Math.Round(OpacitySlider.Value, 2);
         _settings.BlurBackground = BlurBox.IsChecked == true;
         _settings.CoverWindow = CoverBox.IsChecked == true;
+        _settings.Language = (string)LanguageBox.SelectedValue;
         _settings.ShowSplash = SplashBox.IsChecked == true;
         _settings.CheckForUpdates = UpdateBox.IsChecked == true;
         App.ApplySettings(_settings);
@@ -69,9 +73,7 @@ public partial class SettingsWindow : Window
 
     private void OnInstall(object sender, RoutedEventArgs e)
     {
-        var answer = MessageBox.Show(this,
-            "Install WindowsGrid for this account and add it to the Start menu? It restarts from the new place.",
-            "WindowsGrid", MessageBoxButton.OKCancel);
+        var answer = MessageBox.Show(this, Strings.Install_Question, "WindowsGrid", MessageBoxButton.OKCancel);
         if (answer != MessageBoxResult.OK)
             return;
         Save();
@@ -117,7 +119,7 @@ public partial class SettingsWindow : Window
         string input = dialog.Input!;
         if (other.Contains(input))
         {
-            MessageBox.Show(this, "That input already has the other job. Remove it there first.", "WindowsGrid");
+            MessageBox.Show(this, Strings.Input_Conflict, "WindowsGrid");
             return;
         }
         if (!target.Contains(input))
@@ -134,7 +136,7 @@ public partial class SettingsWindow : Window
         var inputs = resize ? _settings.ResizeInputs : _settings.MoveInputs;
         if (resize && inputs.Count == 1)
         {
-            MessageBox.Show(this, "At least one resize input is needed. Add another one first.", "WindowsGrid");
+            MessageBox.Show(this, Strings.Input_ResizeRequired, "WindowsGrid");
             return;
         }
         inputs.RemoveAt(index);
@@ -147,11 +149,12 @@ public partial class SettingsWindow : Window
         MoveList.ItemsSource = _settings.MoveInputs.Select(DisplayName).ToList();
     }
 
-    private static string DisplayName(string input)
+    private static string DisplayName(string input) => input switch
     {
-        var parts = input.Split(':');
-        return parts[0] == "Mouse"
-            ? $"Mouse: {parts[1]}"
-            : $"Key: {KeyInterop.KeyFromVirtualKey(int.Parse(parts[1]))}";
-    }
+        Settings.MouseRight => Strings.Input_MouseRight,
+        Settings.MouseMiddle => Strings.Input_MouseMiddle,
+        Settings.MouseX1 => Strings.Input_MouseX1,
+        Settings.MouseX2 => Strings.Input_MouseX2,
+        _ => string.Format(Strings.Input_Key, KeyInterop.KeyFromVirtualKey(int.Parse(input.Split(':')[1]))),
+    };
 }

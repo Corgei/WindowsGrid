@@ -47,24 +47,33 @@ public partial class App : Application
         AppDomain.CurrentDomain.UnhandledException += (_, args) => Log.Write(args.ExceptionObject);
 
         // Arguments: --no-splash, --settings, --uninstall, --config <file>
+        int config = Array.IndexOf(e.Args, "--config");
+        if (config >= 0 && config + 1 < e.Args.Length)
+            AppPaths.SettingsFile = Path.GetFullPath(e.Args[config + 1]);
+
+        // Every message below needs the language, so read the settings first.
+        _settings = LoadSettings(out var settingsError);
+        Strings.Use(_settings.Language);
         if (e.Args.Contains("--uninstall"))
         {
             Uninstall();
             return;
         }
-        int config = Array.IndexOf(e.Args, "--config");
-        if (config >= 0 && config + 1 < e.Args.Length)
-            AppPaths.SettingsFile = Path.GetFullPath(e.Args[config + 1]);
 
         _singleInstance = new Mutex(false, @"Local\WindowsGrid.SingleInstance");
         if (!AcquireSingleInstance())
         {
-            MessageBox.Show("WindowsGrid is already running. Look for its icon in the notification area.", "WindowsGrid");
+            MessageBox.Show(Strings.App_AlreadyRunning, "WindowsGrid");
             Shutdown();
             return;
         }
 
-        _settings = LoadSettings();
+        if (settingsError is not null)
+        {
+            Log.Write(settingsError);
+            MessageBox.Show($"{Strings.App_SettingsUnreadable}\n\n{AppPaths.SettingsFile}\n{settingsError.Message}",
+                "WindowsGrid", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
         _overlay = new OverlayWindow(_settings);
         try
         {
@@ -73,7 +82,7 @@ public partial class App : Application
         catch (InvalidOperationException error)
         {
             Log.Write(error);
-            MessageBox.Show($"{error.Message}\n{error.InnerException?.Message}", "WindowsGrid",
+            MessageBox.Show($"{Strings.App_InputFailed}\n{error.InnerException?.Message}", "WindowsGrid",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
             return;
@@ -120,8 +129,8 @@ public partial class App : Application
     }
 
     public void ShowAbout() => MessageBox.Show(
-        $"WindowsGrid {CurrentVersionName}\n\nArranges windows on a grid with the mouse.\n{RepositoryPage}",
-        "About WindowsGrid");
+        $"WindowsGrid {CurrentVersionName}\n\n{Strings.About_Description}\n{RepositoryPage}",
+        Strings.About_Title);
 
     /// <summary>Saves new settings and puts them to use at once.</summary>
     public void ApplySettings(Settings settings)
@@ -131,6 +140,8 @@ public partial class App : Application
         _settings = settings.Clone();
         _controller!.Configure(_settings);
         _overlay!.Configure(_settings);
+        Strings.Use(_settings.Language);
+        _tray!.ShowTexts();
     }
 
     /// <summary>Hands over to an installed copy.</summary>
@@ -175,37 +186,35 @@ public partial class App : Application
         }
     }
 
-    private static Settings LoadSettings()
+    private static Settings LoadSettings(out Exception? error)
     {
+        error = null;
         try
         {
             return Settings.Load(AppPaths.SettingsFile);
         }
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
         {
-            Log.Write(e);
-            MessageBox.Show(
-                $"The settings file could not be read, so the default settings are in use.\n\n{AppPaths.SettingsFile}\n{e.Message}",
-                "WindowsGrid", MessageBoxButton.OK, MessageBoxImage.Warning);
+            error = e;
             return new Settings();
         }
     }
 
     private void Uninstall()
     {
-        var answer = MessageBox.Show("Remove WindowsGrid and its settings from this account?",
+        var answer = MessageBox.Show(Strings.Uninstall_Question,
             "WindowsGrid", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (answer == MessageBoxResult.Yes)
         {
             using var running = new Mutex(false, @"Local\WindowsGrid.SingleInstance", out bool created);
             if (!created)
             {
-                MessageBox.Show("Close WindowsGrid from its notification area icon first, then try again.", "WindowsGrid");
+                MessageBox.Show(Strings.Uninstall_CloseFirst, "WindowsGrid");
             }
             else
             {
                 Installer.Uninstall();
-                MessageBox.Show("WindowsGrid was removed.", "WindowsGrid");
+                MessageBox.Show(Strings.Uninstall_Done, "WindowsGrid");
             }
         }
         Shutdown();

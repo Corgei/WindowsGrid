@@ -35,6 +35,10 @@ internal static class Program
             settings.Columns, settings.Rows, settings.TransposeOnPortrait);
         Console.WriteLine($"{Environment.OSVersion}, work area {_grid.Area}");
 
+        Console.WriteLine("the settings window speaks every language");
+        foreach (var (code, _) in Strings.Languages)
+            ShowSettings(args[0], code);
+
         _target = TargetWindow.Open();
         var start = new ProcessStartInfo(args[0]) { ArgumentList = { "--config", config, "--settings" } };
         using var app = Process.Start(start)!;
@@ -69,6 +73,46 @@ internal static class Program
         }
         Console.WriteLine(_failures == 0 ? "All checks passed." : $"{_failures} checks failed.");
         return _failures == 0 ? 0 : 1;
+    }
+
+    /// <summary>Opens the settings window in a language and takes a picture of each tab.</summary>
+    private static void ShowSettings(string program, string language)
+    {
+        string config = Path.Combine(_output, $"settings-{language}.json");
+        new Settings { Language = language, ShowSplash = false, CheckForUpdates = false }.Save(config);
+        var start = new ProcessStartInfo(program) { ArgumentList = { "--config", config, "--settings" } };
+        using var app = Process.Start(start)!;
+        try
+        {
+            Thread.Sleep(3000);
+            app.Refresh();
+            Strings.Use(language);
+            Check($"title: expected {Strings.Settings_Title}, got {app.MainWindowTitle}",
+                app.MainWindowTitle == Strings.Settings_Title);
+            if (app.MainWindowHandle == 0)
+                return;
+
+            // A click on the first tab gives it the focus. Ctrl+Tab then goes through the others.
+            var bounds = Desktop.VisibleBounds(app.MainWindowHandle);
+            Desktop.MoveTo(new PointI(bounds.Left + 32, bounds.Top + 55));
+            Desktop.Button(Desktop.LeftDown);
+            Desktop.Button(Desktop.LeftUp);
+            for (int tab = 1; tab <= 3; tab++)
+            {
+                Thread.Sleep(300);
+                Desktop.Screenshot(Path.Combine(_output, $"settings-{language}-{tab}.png"));
+                Desktop.Key(Keys.LControlKey, true);
+                Desktop.Key(Keys.Tab, true);
+                Desktop.Key(Keys.Tab, false);
+                Desktop.Key(Keys.LControlKey, false);
+            }
+        }
+        finally
+        {
+            if (!app.HasExited)
+                app.Kill();
+            app.WaitForExit();
+        }
     }
 
     private static void PlainDrag()

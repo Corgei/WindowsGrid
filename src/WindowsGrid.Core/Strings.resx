@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Settings_Title" xml:space="preserve"><value>WindowsGrid settings</value></data>
+  <data name="Settings_Install" xml:space="preserve"><value>Install...</value></data>
+  <data name="Settings_InstallTip" xml:space="preserve"><value>Copy WindowsGrid to your user profile and add it to the Start menu</value></data>
+  <data name="Settings_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Settings_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Settings_GridTab" xml:space="preserve"><value>Grid</value></data>
+  <data name="Settings_Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Settings_Columns" xml:space="preserve"><value>_Columns</value></data>
+  <data name="Settings_Rows" xml:space="preserve"><value>_Rows</value></data>
+  <data name="Settings_Transpose" xml:space="preserve"><value>Swap columns and rows on portrait monitors</value></data>
+  <data name="Settings_Overlay" xml:space="preserve"><value>Overlay</value></data>
+  <data name="Settings_LinesColor" xml:space="preserve"><value>Lines...</value></data>
+  <data name="Settings_BackgroundColor" xml:space="preserve"><value>Background...</value></data>
+  <data name="Settings_SelectionColor" xml:space="preserve"><value>Selection...</value></data>
+  <data name="Settings_Opacity" xml:space="preserve"><value>_Opacity</value></data>
+  <data name="Settings_Blur" xml:space="preserve"><value>Blur what is behind the grid</value></data>
+  <data name="Settings_Cover" xml:space="preserve"><value>Show the grid above the dragged window</value></data>
+  <data name="Settings_InputTab" xml:space="preserve"><value>Input</value></data>
+  <data name="Settings_InputHint" xml:space="preserve"><value>Drag a window with the left button. Then use one of these inputs.</value></data>
+  <data name="Settings_ResizeInputs" xml:space="preserve"><value>Resize: hold to pick the first cell, release to size the window</value></data>
+  <data name="Settings_MoveInputs" xml:space="preserve"><value>Move: press to move the window along the grid</value></data>
+  <data name="Settings_Add" xml:space="preserve"><value>Add...</value></data>
+  <data name="Settings_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Settings_GeneralTab" xml:space="preserve"><value>General</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>_Language</value></data>
+  <data name="Settings_LanguageAuto" xml:space="preserve"><value>Same as Windows</value></data>
+  <data name="Settings_Startup" xml:space="preserve"><value>Start with Windows</value></data>
+  <data name="Settings_Splash" xml:space="preserve"><value>Show the splash screen</value></data>
+  <data name="Settings_Updates" xml:space="preserve"><value>Tell me when a new version is on GitHub</value></data>
+  <data name="Settings_WindowsSettings" xml:space="preserve"><value>Windows settings</value></data>
+  <data name="Settings_DragContents" xml:space="preserve"><value>Show window contents while dragging (recommended)</value></data>
+  <data name="Settings_Shake" xml:space="preserve"><value>Turn off Aero Shake (recommended)</value></data>
+  <data name="Install_Question" xml:space="preserve"><value>Install WindowsGrid for this account and add it to the Start menu? It restarts from the new place.</value></data>
+  <data name="Input_Title" xml:space="preserve"><value>Add input</value></data>
+  <data name="Input_Prompt" xml:space="preserve"><value>Press a key or a mouse button here.
+Esc cancels.</value></data>
+  <data name="Input_Conflict" xml:space="preserve"><value>That input already has the other job. Remove it there first.</value></data>
+  <data name="Input_ResizeRequired" xml:space="preserve"><value>At least one resize input is needed. Add another one first.</value></data>
+  <data name="Input_Key" xml:space="preserve"><value>Key: {0}</value></data>
+  <data name="Input_MouseRight" xml:space="preserve"><value>Mouse: Right</value></data>
+  <data name="Input_MouseMiddle" xml:space="preserve"><value>Mouse: Middle</value></data>
+  <data name="Input_MouseX1" xml:space="preserve"><value>Mouse: X1</value></data>
+  <data name="Input_MouseX2" xml:space="preserve"><value>Mouse: X2</value></data>
+  <data name="Tray_Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Tray_Enabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="Tray_CheckForUpdates" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="Tray_GetUpdate" xml:space="preserve"><value>Get {0}</value></data>
+  <data name="Tray_About" xml:space="preserve"><value>About</value></data>
+  <data name="Tray_Exit" xml:space="preserve"><value>Exit</value></data>
+  <data name="About_Title" xml:space="preserve"><value>About WindowsGrid</value></data>
+  <data name="About_Description" xml:space="preserve"><value>Arranges windows on a grid with the mouse.</value></data>
+  <data name="Update_Title" xml:space="preserve"><value>WindowsGrid update</value></data>
+  <data name="Update_Available" xml:space="preserve"><value>{0} is available. Click to open the download page.</value></data>
+  <data name="Update_UpToDate" xml:space="preserve"><value>You have the latest version.</value></data>
+  <data name="Update_NoRelease" xml:space="preserve"><value>No public release was found on GitHub.</value></data>
+  <data name="Update_Failed" xml:space="preserve"><value>The update check failed.</value></data>
+  <data name="App_AlreadyRunning" xml:space="preserve"><value>WindowsGrid is already running. Look for its icon in the notification area.</value></data>
+  <data name="App_InputFailed" xml:space="preserve"><value>Could not watch the mouse and keyboard.</value></data>
+  <data name="App_SettingsUnreadable" xml:space="preserve"><value>The settings file could not be read, so the default settings are in use.</value></data>
+  <data name="Uninstall_Question" xml:space="preserve"><value>Remove WindowsGrid and its settings from this account?</value></data>
+  <data name="Uninstall_CloseFirst" xml:space="preserve"><value>Close WindowsGrid from its notification area icon first, then try again.</value></data>
+  <data name="Uninstall_Done" xml:space="preserve"><value>WindowsGrid was removed.</value></data>
+</root>

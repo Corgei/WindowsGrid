@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Settings_Title" xml:space="preserve"><value>Cài đặt WindowsGrid</value></data>
+  <data name="Settings_Install" xml:space="preserve"><value>Cài vào máy...</value></data>
+  <data name="Settings_InstallTip" xml:space="preserve"><value>Sao chép WindowsGrid vào hồ sơ người dùng và thêm vào menu Start</value></data>
+  <data name="Settings_Save" xml:space="preserve"><value>Lưu</value></data>
+  <data name="Settings_Cancel" xml:space="preserve"><value>Hủy</value></data>
+  <data name="Settings_GridTab" xml:space="preserve"><value>Lưới</value></data>
+  <data name="Settings_Size" xml:space="preserve"><value>Kích thước</value></data>
+  <data name="Settings_Columns" xml:space="preserve"><value>Số _cột</value></data>
+  <data name="Settings_Rows" xml:space="preserve"><value>Số _hàng</value></data>
+  <data name="Settings_Transpose" xml:space="preserve"><value>Đổi cột và hàng cho nhau trên màn hình dọc</value></data>
+  <data name="Settings_Overlay" xml:space="preserve"><value>Lớp phủ</value></data>
+  <data name="Settings_LinesColor" xml:space="preserve"><value>Đường kẻ...</value></data>
+  <data name="Settings_BackgroundColor" xml:space="preserve"><value>Nền...</value></data>
+  <data name="Settings_SelectionColor" xml:space="preserve"><value>Vùng chọn...</value></data>
+  <data name="Settings_Opacity" xml:space="preserve"><value>Độ đậ_m</value></data>
+  <data name="Settings_Blur" xml:space="preserve"><value>Làm mờ phần phía sau lưới</value></data>
+  <data name="Settings_Cover" xml:space="preserve"><value>Hiện lưới phía trên cửa sổ đang kéo</value></data>
+  <data name="Settings_InputTab" xml:space="preserve"><value>Phím và chuột</value></data>
+  <data name="Settings_InputHint" xml:space="preserve"><value>Kéo cửa sổ bằng nút chuột trái, rồi dùng một trong các phím hoặc nút dưới đây.</value></data>
+  <data name="Settings_ResizeInputs" xml:space="preserve"><value>Đổi kích thước: giữ để chọn ô đầu tiên, thả ra rồi kéo</value></data>
+  <data name="Settings_MoveInputs" xml:space="preserve"><value>Di chuyển: nhấn để di chuyển cửa sổ theo lưới</value></data>
+  <data name="Settings_Add" xml:space="preserve"><value>Thêm...</value></data>
+  <data name="Settings_Remove" xml:space="preserve"><value>Xóa</value></data>
+  <data name="Settings_GeneralTab" xml:space="preserve"><value>Chung</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>_Ngôn ngữ</value></data>
+  <data name="Settings_LanguageAuto" xml:space="preserve"><value>Theo Windows</value></data>
+  <data name="Settings_Startup" xml:space="preserve"><value>Khởi động cùng Windows</value></data>
+  <data name="Settings_Splash" xml:space="preserve"><value>Hiện màn hình chào khi khởi động</value></data>
+  <data name="Settings_Updates" xml:space="preserve"><value>Báo khi có phiên bản mới trên GitHub</value></data>
+  <data name="Settings_WindowsSettings" xml:space="preserve"><value>Cài đặt của Windows</value></data>
+  <data name="Settings_DragContents" xml:space="preserve"><value>Hiện nội dung cửa sổ trong khi kéo (nên bật)</value></data>
+  <data name="Settings_Shake" xml:space="preserve"><value>Tắt Aero Shake (nên bật mục này)</value></data>
+  <data name="Install_Question" xml:space="preserve"><value>Cài WindowsGrid cho tài khoản này và thêm vào menu Start? Chương trình sẽ khởi động lại từ vị trí mới.</value></data>
+  <data name="Input_Title" xml:space="preserve"><value>Thêm phím hoặc nút chuột</value></data>
+  <data name="Input_Prompt" xml:space="preserve"><value>Nhấn một phím hoặc một nút chuột tại đây.
+Nhấn Esc để hủy.</value></data>
+  <data name="Input_Conflict" xml:space="preserve"><value>Phím hoặc nút này đang dùng cho chức năng kia. Hãy xóa ở đó trước.</value></data>
+  <data name="Input_ResizeRequired" xml:space="preserve"><value>Cần ít nhất một phím hoặc nút để đổi kích thước. Hãy thêm một phím hoặc nút khác trước.</value></data>
+  <data name="Input_Key" xml:space="preserve"><value>Phím: {0}</value></data>
+  <data name="Input_MouseRight" xml:space="preserve"><value>Chuột: nút phải</value></data>
+  <data name="Input_MouseMiddle" xml:space="preserve"><value>Chuột: nút giữa</value></data>
+  <data name="Input_MouseX1" xml:space="preserve"><value>Chuột: nút X1</value></data>
+  <data name="Input_MouseX2" xml:space="preserve"><value>Chuột: nút X2</value></data>
+  <data name="Tray_Settings" xml:space="preserve"><value>Cài đặt</value></data>
+  <data name="Tray_Enabled" xml:space="preserve"><value>Bật lưới</value></data>
+  <data name="Tray_CheckForUpdates" xml:space="preserve"><value>Kiểm tra bản mới</value></data>
+  <data name="Tray_GetUpdate" xml:space="preserve"><value>Tải {0}</value></data>
+  <data name="Tray_About" xml:space="preserve"><value>Giới thiệu</value></data>
+  <data name="Tray_Exit" xml:space="preserve"><value>Thoát</value></data>
+  <data name="About_Title" xml:space="preserve"><value>Giới thiệu WindowsGrid</value></data>
+  <data name="About_Description" xml:space="preserve"><value>Sắp xếp cửa sổ theo lưới bằng chuột.</value></data>
+  <data name="Update_Title" xml:space="preserve"><value>Bản cập nhật WindowsGrid</value></data>
+  <data name="Update_Available" xml:space="preserve"><value>Đã có phiên bản {0}. Nhấp để mở trang tải về.</value></data>
+  <data name="Update_UpToDate" xml:space="preserve"><value>Bạn đang dùng phiên bản mới nhất.</value></data>
+  <data name="Update_NoRelease" xml:space="preserve"><value>Không tìm thấy bản phát hành công khai nào trên GitHub.</value></data>
+  <data name="Update_Failed" xml:space="preserve"><value>Không kiểm tra được bản mới.</value></data>
+  <data name="App_AlreadyRunning" xml:space="preserve"><value>WindowsGrid đang chạy. Hãy tìm biểu tượng của chương trình ở khay hệ thống, cạnh đồng hồ.</value></data>
+  <data name="App_InputFailed" xml:space="preserve"><value>Không theo dõi được chuột và bàn phím.</value></data>
+  <data name="App_SettingsUnreadable" xml:space="preserve"><value>Không đọc được tệp cài đặt nên chương trình đang dùng cài đặt mặc định.</value></data>
+  <data name="Uninstall_Question" xml:space="preserve"><value>Gỡ WindowsGrid và các cài đặt của chương trình khỏi tài khoản này?</value></data>
+  <data name="Uninstall_CloseFirst" xml:space="preserve"><value>Hãy thoát WindowsGrid từ biểu tượng ở khay hệ thống trước, rồi thử lại.</value></data>
+  <data name="Uninstall_Done" xml:space="preserve"><value>Đã gỡ WindowsGrid.</value></data>
+</root>
