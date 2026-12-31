@@ -1,0 +1,15 @@
+name: Góp ý tính năng (Tiếng Việt)
+description: Đề xuất một cải tiến
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Bạn muốn làm được điều gì?
+      description: Mô tả tình huống sử dụng và điều hiện còn thiếu.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Theo bạn, tính năng này nên hoạt động thế nào?

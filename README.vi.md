@@ -77,7 +77,8 @@ WindowsGrid theo dõi chuột và bàn phím ở mức hệ thống để nhận
 
 ## Đóng góp
 
-Bạn có thể báo lỗi, góp ý hoặc gửi thay đổi mã nguồn, vui lòng dùng tiếng Anh. Xem
+Bạn có thể [báo lỗi hoặc góp ý](https://github.com/Corgei/WindowsGrid/issues/new/choose) bằng tiếng Việt hoặc
+tiếng Anh. Khi gửi thay đổi mã nguồn, vui lòng dùng tiếng Anh. Xem
 [CONTRIBUTING.md](CONTRIBUTING.md). Cách biên dịch chương trình có trong [README tiếng Anh](README.md#build).
 Nếu có câu hỏi hoặc góp ý chung, vui lòng dùng mục
 [Discussions](https://github.com/Corgei/WindowsGrid/discussions).
