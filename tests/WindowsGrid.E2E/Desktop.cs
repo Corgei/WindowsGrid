@@ -101,7 +101,7 @@ internal static unsafe class Desktop
         image.Save(path);
     }
 
-    public static void Jump(int x, int y)
+    private static void Jump(int x, int y)
     {
         var screen = SystemInformation.VirtualScreen;
         const uint moveAbsoluteOnVirtualDesktop = 0x1 | 0x8000 | 0x4000;

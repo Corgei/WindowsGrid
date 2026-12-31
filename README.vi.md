@@ -8,6 +8,10 @@ WindowsGrid giúp sắp xếp cửa sổ theo lưới bằng chuột. Chương t
 WindowsGrid được viết độc lập, không dùng mã nguồn hay hình ảnh nào của WindowGrid, và không liên kết với
 tác giả của WindowGrid hay với Microsoft.
 
+![WindowsGrid xếp ba cửa sổ lên lưới bằng chuột, rồi trả chúng về kích thước ban đầu](docs/demo.gif)
+
+*WindowsGrid v1.2, quay trên Windows Server 2025.*
+
 ## Tải về
 
 Tải `WindowsGrid.exe` từ [bản phát hành mới nhất](https://github.com/Corgei/WindowsGrid/releases/latest) rồi
