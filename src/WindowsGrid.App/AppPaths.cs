@@ -13,7 +13,12 @@ internal static class AppPaths
     /// </summary>
     public static string DataFolder { get; } = FindDataFolder();
 
+    /// <summary>True when the program can replace its own file.</summary>
+    public static bool IsProgramFolderWritable { get; } = DataFolder == Path.GetDirectoryName(Executable);
+
     public static string SettingsFile { get; set; } = Path.Combine(DataFolder, "settings.json");
+    public static string SizesFile => Path.Combine(Path.GetDirectoryName(SettingsFile)!, SizesFileName);
+    public const string SizesFileName = "original-sizes.json";
     public static string LogFile { get; } = Path.Combine(DataFolder, "WindowsGrid.log");
 
     private static string FindDataFolder()

@@ -38,6 +38,13 @@ internal static unsafe class Desktop
     [DllImport("user32")]
     private static extern int IsWindowVisible(nint hwnd);
 
+    /// <summary>The visible window with a title, or 0.</summary>
+    public static nint FindWindow(string title)
+    {
+        nint window = FindWindowW(null, title);
+        return window != 0 && IsWindowVisible(window) != 0 ? window : 0;
+    }
+
     /// <summary>True when the grid overlay is shown and lies above the given window.</summary>
     public static bool IsOverlayAbove(nint hwnd)
     {

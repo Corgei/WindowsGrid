@@ -19,10 +19,10 @@ chạy, không cần cài đặt. Chương trình chưa có chữ ký số nên 
 | --- | --- |
 | Hệ điều hành | Windows 11, 64-bit (x64) |
 | .NET | Không cần cài; tệp tải về đã có sẵn |
-| Dung lượng đĩa | Khoảng 70 MB |
+| Dung lượng đĩa | Khoảng 70 MB; khi cập nhật cần thêm tạm thời tối đa 210 MB |
 | Quyền | Tài khoản người dùng thường; không cần quyền quản trị |
 | Thiết bị nhập | Chuột có nút trái và nút phải; có thể dùng một phím thay cho nút phải |
-| Internet | Chỉ cần khi bật kiểm tra bản mới |
+| Internet | Chỉ cần cho việc cập nhật, không bắt buộc |
 
 Những gì đã và chưa được kiểm tra:
 
@@ -54,6 +54,19 @@ các bản Enterprise và LTSC. Các bản Windows 10 khác đã
 Có thể đổi tất cả các phím và nút trên trong phần cài đặt, trừ Esc. Khi không dùng đến chúng, việc kéo cửa sổ
 vẫn như bình thường, kể cả Windows Snap.
 
+### Đưa cửa sổ về kích thước ban đầu
+
+Từ v1.2, nhấn **Ctrl+Alt+Backspace** để đưa cửa sổ đang dùng về kích thước và vị trí mà ứng dụng tự chọn lúc
+đầu. Lệnh này cũng có trong menu của biểu tượng ở khay hệ thống, mục *Đưa cửa sổ về kích thước ban đầu*, cho
+mọi cửa sổ đang mở.
+
+- WindowsGrid ghi lại kích thước và vị trí khi lần đầu thấy cửa sổ của một ứng dụng mở ra, rồi giữ nguyên giá
+  trị đó, vì nhiều ứng dụng mở lại với kích thước bạn dùng lần cuối. Để chọn giá trị khác, hãy sắp xếp cửa sổ
+  rồi chọn nó trong mục *Lấy kích thước hiện tại làm ban đầu*.
+- Cửa sổ đã mở trước WindowsGrid sẽ trở về kích thước trước khi bị lưới hoặc Windows Snap thay đổi. Nếu bạn chỉ
+  kéo tay để đổi kích thước thì không biết được giá trị ban đầu, và cửa sổ được giữ nguyên.
+- Có thể đổi hoặc bỏ phím tắt này trong phần cài đặt.
+
 ## Tính năng
 
 - Lưới từ 1 x 1 đến 64 x 64 ô, mặc định 12 x 6, tự đổi chiều trên màn hình dọc
@@ -62,7 +75,8 @@ vẫn như bình thường, kể cả Windows Snap.
 - Tùy chọn phím và nút chuột
 - Giao diện tiếng Anh và tiếng Việt (từ v1.1), theo ngôn ngữ của Windows hoặc do bạn chọn
 - Chạy ngay không cần cài; cũng có thể tự cài cho người dùng hiện tại mà không cần quyền quản trị
-- Báo khi có phiên bản mới trên GitHub; không tự động tải về
+- Đưa cửa sổ về kích thước ban đầu (từ v1.2)
+- Báo khi có phiên bản mới trên GitHub. Từ v1.2 có thể tự cài bản mới, và luôn hỏi bạn trước
 
 ## Giới hạn
 
@@ -70,10 +84,25 @@ vẫn như bình thường, kể cả Windows Snap.
 - Lưới chỉ hoạt động khi kéo cửa sổ bằng nút chuột trái, không hỗ trợ lệnh *Move* bằng bàn phím trong menu hệ
   thống của cửa sổ.
 
+## Cập nhật
+
+Từ v1.2, WindowsGrid có thể tự cập nhật. Bản 1.0 và 1.1 chỉ mở được trang tải về, nên bạn cần tự thay tệp chương
+trình một lần.
+
+1. Chọn *Kiểm tra bản mới* trong menu của biểu tượng ở khay hệ thống, hoặc nhấp vào thông báo.
+2. Chọn *Cập nhật ngay*. WindowsGrid tải bản mới về và so với mã kiểm tra SHA-256 mà GitHub công bố.
+3. Bản mới khởi động và thay thế bản cũ. Nếu bản mới không chạy được, bản cũ sẽ được khôi phục.
+
+Cài đặt của bạn được giữ nguyên. Bản cũ nằm cạnh chương trình với tên `WindowsGrid.exe.old` cho đến lần khởi động
+kế tiếp. Mã kiểm tra giúp phát hiện tệp tải về bị hỏng, nhưng không chứng minh ai đã tạo ra tệp, vì chương trình
+chưa có chữ ký số. Nếu thư mục chứa chương trình không cho ghi, WindowsGrid sẽ mở trang tải về để bạn tự tải.
+
 ## Quyền riêng tư
 
 WindowsGrid theo dõi chuột và bàn phím ở mức hệ thống để nhận ra thao tác. Dữ liệu này không được lưu lại hay gửi
-đi đâu. Kết nối mạng duy nhất là việc kiểm tra bản mới tại `api.github.com`, và có thể tắt.
+đi đâu. Để đưa cửa sổ về kích thước ban đầu, WindowsGrid lưu đường dẫn của các ứng dụng cùng kích thước và vị trí
+cửa sổ của chúng trong tệp `original-sizes.json` cạnh tệp cài đặt. Tệp này không rời khỏi máy của bạn. Chỉ có hai
+loại kết nối mạng: kiểm tra bản mới tại `api.github.com`, có thể tắt, và tải bản mới từ `github.com` khi bạn yêu cầu.
 
 ## Đóng góp
 

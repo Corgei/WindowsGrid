@@ -23,6 +23,11 @@ public partial class App : Application
     private SettingsWindow? _settingsWindow;
     private DispatcherTimer? _updateTimer;
     private Version? _announced;
+    private WindowSizes? _sizes;
+    private HotkeyListener? _hotkey;
+    private UpdateWindow? _updateWindow;
+    private Uri? _updateSource;
+    private string[] _passOn = [];
 
     // The newest overlay state, handed from the input thread to this one.
     private (GridPlacement Placement, nint Window)? _latest;
@@ -46,10 +51,24 @@ public partial class App : Application
         };
         AppDomain.CurrentDomain.UnhandledException += (_, args) => Log.Write(args.ExceptionObject);
 
-        // Arguments: --no-splash, --settings, --uninstall, --config <file>
-        int config = Array.IndexOf(e.Args, "--config");
-        if (config >= 0 && config + 1 < e.Args.Length)
-            AppPaths.SettingsFile = Path.GetFullPath(e.Args[config + 1]);
+        // Arguments: --no-splash, --settings, --check-updates, --uninstall, --config <file>
+        // For the end-to-end test: --update-source <address on this computer>
+        // Between two versions during an update: --apply-update <program> --wait-for <process>,
+        // --signal <event>, --updated, --update-failed
+        if (Argument(e.Args, "--config") is { } config)
+        {
+            AppPaths.SettingsFile = Path.GetFullPath(config);
+            _passOn = ["--config", AppPaths.SettingsFile];
+        }
+        if (Argument(e.Args, "--apply-update") is { } target)
+        {
+            Updater.Apply(target, int.Parse(Argument(e.Args, "--wait-for")!), Argument(e.Args, "--signal")!, _passOn);
+            Shutdown();
+            return;
+        }
+        // Only this computer may stand in for GitHub.
+        if (Uri.TryCreate(Argument(e.Args, "--update-source"), UriKind.Absolute, out var source) && source.IsLoopback)
+            _updateSource = source;
 
         // Every message below needs the language, so read the settings first.
         _settings = LoadSettings(out var settingsError);
@@ -68,12 +87,6 @@ public partial class App : Application
             return;
         }
 
-        if (settingsError is not null)
-        {
-            Log.Write(settingsError);
-            MessageBox.Show($"{Strings.App_SettingsUnreadable}\n\n{AppPaths.SettingsFile}\n{settingsError.Message}",
-                "WindowsGrid", MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
         _overlay = new OverlayWindow(_settings);
         try
         {
@@ -89,13 +102,33 @@ public partial class App : Application
         }
         _controller.PlacementChanged += (placement, window) => PostOverlay((placement, window));
         _controller.Ended += () => PostOverlay(null);
+        _sizes = new WindowSizes(AppPaths.SizesFile);
+        _controller.Arranging += (window, bounds) =>
+            Dispatcher.BeginInvoke(() => _sizes.RememberBeforeGrid(window, bounds));
+        _hotkey = new HotkeyListener();
+        _hotkey.Pressed += () => ResetWindow(Native.GetForegroundWindow());
         _tray = new TrayIcon(this);
+        ResumeHotkey();
         Log.Write($"Started {CurrentVersionName}");
+
+        // An update waits for this sign, so nothing before it may wait for the user.
+        if (Argument(e.Args, "--signal") is { } signal)
+            Updater.SignalStarted(signal);
+        FinishUpdate(e.Args);
+
+        if (settingsError is not null)
+        {
+            Log.Write(settingsError);
+            MessageBox.Show($"{Strings.App_SettingsUnreadable}\n\n{AppPaths.SettingsFile}\n{settingsError.Message}",
+                "WindowsGrid", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
 
         if (_settings.ShowSplash && !e.Args.Contains("--no-splash"))
             new SplashWindow().Show();
         if (e.Args.Contains("--settings"))
             ShowSettings();
+        if (e.Args.Contains("--check-updates"))
+            _tray.CheckForUpdates();
 
         _updateTimer = new DispatcherTimer { Interval = UpdateInterval };
         _updateTimer.Tick += (_, _) => AutomaticUpdateCheck();
@@ -106,6 +139,8 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         _controller?.Dispose();
+        _sizes?.Dispose();
+        _hotkey?.Dispose();
         _tray?.Dispose();
         _http.Dispose();
         base.OnExit(e);
@@ -142,7 +177,43 @@ public partial class App : Application
         _overlay!.Configure(_settings);
         Strings.Use(_settings.Language);
         _tray!.ShowTexts();
+        ResumeHotkey();
     }
+
+    /// <summary>The name of the reset hotkey, or null when there is none.</summary>
+    public string? ResetHotkeyName =>
+        Hotkey.TryParse(_settings.ResetHotkey, out var hotkey) ? HotkeyListener.DisplayName(hotkey) : null;
+
+    public void PauseHotkey() => _hotkey!.Stop();
+
+    public void ResumeHotkey()
+    {
+        _hotkey!.Stop();
+        if (Hotkey.TryParse(_settings.ResetHotkey, out var hotkey) && !_hotkey.Listen(hotkey))
+            _tray!.Notify(Strings.Reset_Title, string.Format(Strings.Reset_HotkeyTaken, ResetHotkeyName), ShowSettings);
+    }
+
+    /// <summary>Brings a window back to its original size, and explains when that is not possible.</summary>
+    public async void ResetWindow(nint window)
+    {
+        string title = Native.GetTitle(window);
+        string? message = await _sizes!.ResetAsync(window) switch
+        {
+            ResetOutcome.Approximate => Strings.Reset_Approximate,
+            ResetOutcome.Unknown => Strings.Reset_Unknown,
+            ResetOutcome.Denied => Strings.Reset_Denied,
+            ResetOutcome.NotAWindow => Strings.Reset_NotAWindow,
+            _ => null,
+        };
+        if (message is not null)
+            _tray!.Notify(Strings.Reset_Title, string.Format(message, title));
+    }
+
+    /// <summary>Makes the current size of a window its original one.</summary>
+    public void SetOriginalSize(nint window) => _tray!.Notify(Strings.Reset_Title,
+        _sizes!.SetOriginal(window)
+            ? string.Format(Strings.Reset_Set, Native.GetTitle(window))
+            : Strings.Reset_NotAWindow);
 
     /// <summary>Hands over to an installed copy.</summary>
     public void RestartAs(string executable)
@@ -156,7 +227,48 @@ public partial class App : Application
     public static void Open(Uri page) => Process.Start(new ProcessStartInfo(page.AbsoluteUri) { UseShellExecute = true });
 
     public Task<UpdateResult> CheckForUpdatesAsync() =>
-        new UpdateChecker(_http, Owner, Repository).CheckAsync(CurrentVersion);
+        new UpdateChecker(_http, Owner, Repository, _updateSource).CheckAsync(CurrentVersion);
+
+    /// <summary>Asks whether to install a new version.</summary>
+    public void ShowUpdate(UpdateResult update)
+    {
+        if (_updateWindow is null)
+        {
+            _updateWindow = new UpdateWindow(this, update);
+            _updateWindow.Closed += (_, _) => _updateWindow = null;
+            _updateWindow.Show();
+        }
+        _updateWindow.Activate();
+    }
+
+    /// <summary>Downloads a new version and hands over to it.</summary>
+    public async Task UpdateAsync(UpdateResult update, IProgress<double> progress, CancellationToken cancel)
+    {
+        await Updater.PrepareAsync(_http, update, _passOn, progress, cancel);
+        Log.Write($"Updating to {UpdateChecker.DisplayName(update.Latest!)}");
+        Shutdown();
+    }
+
+    private void FinishUpdate(string[] arguments)
+    {
+        bool updated = arguments.Contains("--updated");
+        if (updated)
+        {
+            Installer.RefreshVersion();
+            _tray!.Notify(Strings.Update_Title, string.Format(Strings.Update_Done, CurrentVersionName));
+        }
+        else if (arguments.Contains("--update-failed"))
+        {
+            _tray!.Notify(Strings.Update_Title, string.Format(Strings.Update_RolledBack, CurrentVersionName));
+        }
+        _ = Updater.CleanUpAsync(keepPrevious: updated);
+    }
+
+    private static string? Argument(string[] arguments, string name)
+    {
+        int index = Array.IndexOf(arguments, name);
+        return index >= 0 && index + 1 < arguments.Length ? arguments[index + 1] : null;
+    }
 
     private async void AutomaticUpdateCheck()
     {

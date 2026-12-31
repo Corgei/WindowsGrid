@@ -5,7 +5,9 @@ namespace WindowsGrid.E2E;
 
 /// <summary>
 /// Starts WindowsGrid and performs the documented gestures on a real window with real input.
-/// Takes over the mouse for about a minute. Usage: WindowsGrid.E2E WindowsGrid.exe [output folder]
+/// Takes over the mouse for about a minute. With a newer build as the third argument it also
+/// tests the update, which takes about two minutes more.
+/// Usage: WindowsGrid.E2E WindowsGrid.exe [output folder] [newer WindowsGrid.exe]
 /// </summary>
 internal static class Program
 {
@@ -15,11 +17,13 @@ internal static class Program
     private static string _output = "";
     private static int _failures;
 
+    private static string SizesFile => Path.Combine(_output, "original-sizes.json");
+
     private static int Main(string[] args)
     {
         if (args.Length == 0)
         {
-            Console.Error.WriteLine("Usage: WindowsGrid.E2E <path to WindowsGrid.exe> [output folder]");
+            Console.Error.WriteLine("Usage: WindowsGrid.E2E <path to WindowsGrid.exe> [output folder] [newer WindowsGrid.exe]");
             return 2;
         }
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
@@ -30,6 +34,7 @@ internal static class Program
         var settings = new Settings { ShowSplash = false, CheckForUpdates = false };
         string config = Path.Combine(_output, "e2e-settings.json");
         settings.Save(config);
+        File.Delete(SizesFile);
         _grid = GridLayout.ForMonitor(
             new RectI(work.Left, work.Top, work.Right, work.Bottom),
             settings.Columns, settings.Rows, settings.TransposeOnPortrait);
@@ -39,7 +44,8 @@ internal static class Program
         foreach (var (code, _) in Strings.Languages)
             ShowSettings(args[0], code);
 
-        _target = TargetWindow.Open();
+        _target = TargetWindow.Open(StartBounds);
+        var bystander = TargetWindow.Open(StartBounds);
         var start = new ProcessStartInfo(args[0]) { ArgumentList = { "--config", config, "--settings" } };
         using var app = Process.Start(start)!;
         try
@@ -64,13 +70,19 @@ internal static class Program
             Run("escape puts the window back", Escape);
             Run("dragging a border never starts the grid", BorderDrag);
             Run("a maximized window can be placed", FromMaximized);
+            Run("a window from before the start returns to its size before the grid", ResetToBeforeGrid);
+            Run("a window from before the start returns to its size before Windows Snap", () => ResetToBeforeSnap(bystander));
+            Run("a new window returns to the size it opened with", ResetToOriginal);
         }
         finally
         {
             if (!app.HasExited)
                 app.Kill();
+            bystander.Shut();
             _target.Shut();
         }
+        if (args.Length > 2)
+            UpdateScenario.Run(Path.GetFullPath(args[0]), Path.GetFullPath(args[2]), _output);
         Console.WriteLine(_failures == 0 ? "All checks passed." : $"{_failures} checks failed.");
         return _failures == 0 ? 0 : 1;
     }
@@ -204,6 +216,114 @@ internal static class Program
         Near("bounds", _grid.BoundsOf(new CellSpan(0, 0, 5, 5)), Settled(), 0);
     }
 
+    private static void ResetToBeforeGrid()
+    {
+        // Every scenario starts at the same bounds, so these are also the ones before the first grid change.
+        var before = Desktop.VisibleBounds(_target.WindowHandle);
+        PlaceOnGrid();
+        PressResetHotkey();
+        Near("bounds", before, Settled(), 0);
+    }
+
+    /// <summary>For a window that was open before the start and that the grid never touched.</summary>
+    private static void ResetToBeforeSnap(TargetWindow window)
+    {
+        window.Reset(StartBounds with { X = 260, Width = 600 });
+        Thread.Sleep(400);
+        var before = Desktop.VisibleBounds(window.WindowHandle);
+        PressResetHotkey();
+        Near("an unknown original changes nothing", before, Settled(window), 0);
+
+        window.Invoke(() => window.WindowState = FormWindowState.Maximized);
+        Check("the window is maximized", Settled(window) != before);
+        PressResetHotkey();
+        Near("bounds after maximizing", before, Settled(window), 0);
+
+        Desktop.Key(Keys.LWin, true);
+        Desktop.Key(Keys.Left, true);
+        Desktop.Key(Keys.Left, false);
+        Desktop.Key(Keys.LWin, false);
+        Thread.Sleep(800);
+        // Windows may now offer other windows for the other half.
+        Desktop.Key(Keys.Escape, true);
+        Desktop.Key(Keys.Escape, false);
+        window.Invoke(window.Activate);
+        Check("the window is snapped", Settled(window) != before);
+        PressResetHotkey();
+        Near("bounds after Windows Snap", before, Settled(window), 0);
+        Check("nothing was stored about it", !File.Exists(SizesFile));
+    }
+
+    private static void ResetToOriginal()
+    {
+        var bounds = StartBounds with { X = 240, Y = 130, Width = 640 };
+        var window = TargetWindow.Open(bounds);
+        try
+        {
+            var original = Desktop.VisibleBounds(window.WindowHandle);
+            Thread.Sleep(1500);
+            Check("the size was stored", File.Exists(SizesFile));
+
+            window.Reset(new Rectangle(400, 300, 420, 300));
+            Thread.Sleep(300);
+            PressResetHotkey();
+            Near("bounds after another size", original, Settled(window), 0);
+
+            window.Invoke(() => window.WindowState = FormWindowState.Maximized);
+            Thread.Sleep(600);
+            PressResetHotkey();
+            Near("bounds after maximizing", original, Settled(window), 0);
+        }
+        finally
+        {
+            window.Shut();
+        }
+
+        // Reopened at another size, as programs do that remember their last one.
+        window = TargetWindow.Open(new Rectangle(420, 260, 500, 320));
+        try
+        {
+            Thread.Sleep(1500);
+            PressResetHotkey();
+            Near("bounds after reopening", Expected(window, bounds), Settled(window), 0);
+        }
+        finally
+        {
+            window.Shut();
+        }
+    }
+
+    /// <summary>The visible bounds of a window whose outer bounds are given.</summary>
+    private static RectI Expected(TargetWindow window, Rectangle outer)
+    {
+        var visible = Desktop.VisibleBounds(window.WindowHandle);
+        var now = window.Invoke(() => window.Bounds);
+        return new RectI(outer.Left + visible.Left - now.Left, outer.Top + visible.Top - now.Top,
+            outer.Right + visible.Right - now.Right, outer.Bottom + visible.Bottom - now.Bottom);
+    }
+
+    private static void PlaceOnGrid()
+    {
+        Grab();
+        Desktop.Button(Desktop.RightDown);
+        Desktop.MoveTo(Middle(2, 1));
+        Desktop.Button(Desktop.RightUp);
+        Desktop.MoveTo(Middle(8, 4));
+        Desktop.Button(Desktop.LeftUp);
+        Near("bounds on the grid", _grid.BoundsOf(new CellSpan(2, 1, 8, 4)), Settled(), 0);
+    }
+
+    private static void PressResetHotkey()
+    {
+        Desktop.Key(Keys.LControlKey, true);
+        Desktop.Key(Keys.LMenu, true);
+        Desktop.Key(Keys.Back, true);
+        Desktop.Key(Keys.Back, false);
+        Desktop.Key(Keys.LMenu, false);
+        Desktop.Key(Keys.LControlKey, false);
+        Thread.Sleep(700);
+    }
+
     /// <summary>Presses the left button on the title bar and drags a little.</summary>
     /// <returns>The point of the original window that the cursor holds.</returns>
     private static PointI Grab()
@@ -222,10 +342,10 @@ internal static class Program
         return new PointI((cell.Left + cell.Right) / 2, (cell.Top + cell.Bottom) / 2);
     }
 
-    private static RectI Settled()
+    private static RectI Settled(TargetWindow? window = null)
     {
         Thread.Sleep(450);
-        return Desktop.VisibleBounds(_target.WindowHandle);
+        return Desktop.VisibleBounds((window ?? _target).WindowHandle);
     }
 
     private static void Run(string name, Action scenario)
@@ -241,7 +361,7 @@ internal static class Program
         Math.Abs(expected.Left - actual.Left) <= tolerance && Math.Abs(expected.Top - actual.Top) <= tolerance
         && Math.Abs(expected.Right - actual.Right) <= tolerance && Math.Abs(expected.Bottom - actual.Bottom) <= tolerance);
 
-    private static void Check(string what, bool passed)
+    internal static void Check(string what, bool passed)
     {
         Console.WriteLine($"  {(passed ? "ok  " : "FAIL")} {what}");
         if (passed)

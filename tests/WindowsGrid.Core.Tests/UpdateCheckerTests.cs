@@ -59,4 +59,28 @@ public class UpdateCheckerTests
     [InlineData(HttpStatusCode.OK, "{}", UpdateStatus.Failed)]
     public async Task Reports_problems_without_throwing(HttpStatusCode status, string body, UpdateStatus expected) =>
         Assert.Equal(expected, (await Check(status, body)).Status);
+
+    [Fact]
+    public async Task Finds_the_program_file_and_builds_its_address()
+    {
+        string digest = new('a', 64);
+        var file = (await Check(HttpStatusCode.OK, $$"""
+            {"tag_name":"v2.0","assets":[
+              {"name":"other.exe","size":1,"digest":"sha256:{{digest}}"},
+              {"name":"WindowsGrid.exe","size":7,"digest":"sha256:{{digest}}","browser_download_url":"https://evil.example/"}]}
+            """)).File;
+        Assert.Equal(new UpdateFile(new Uri("https://github.com/o/r/releases/download/v2.0/WindowsGrid.exe"), 7, digest), file);
+    }
+
+    [Theory]
+    [InlineData("[]")]
+    [InlineData("""[{"name":"WindowsGrid.exe","size":7}]""")]
+    [InlineData("""[{"name":"WindowsGrid.exe","size":7,"digest":null}]""")]
+    [InlineData("""[{"name":"WindowsGrid.exe","size":7,"digest":"sha256:12"}]""")]
+    public async Task Offers_only_the_page_when_there_is_no_checksum(string assets)
+    {
+        var result = await Check(HttpStatusCode.OK, $$"""{"tag_name":"v2.0","assets":{{assets}}}""");
+        Assert.Equal(UpdateStatus.UpdateAvailable, result.Status);
+        Assert.Null(result.File);
+    }
 }

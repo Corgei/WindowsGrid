@@ -14,7 +14,11 @@ internal static unsafe partial class Native
     public const int VK_ESCAPE = 0x1B;
 
     public const uint EVENT_SYSTEM_MOVESIZESTART = 0x000A, EVENT_SYSTEM_MOVESIZEEND = 0x000B;
-    private const uint WINEVENT_OUTOFCONTEXT = 0;
+    public const uint EVENT_OBJECT_SHOW = 0x8002;
+    private const uint WINEVENT_OUTOFCONTEXT = 0, WINEVENT_SKIPOWNPROCESS = 2;
+    public const int WM_HOTKEY = 0x312;
+    public const uint MOD_NOREPEAT = 0x4000;
+    public const int ERROR_ACCESS_DENIED = 5;
 
     public const uint SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10,
         SWP_SHOWWINDOW = 0x40, SWP_NOOWNERZORDER = 0x200, SWP_ASYNCWINDOWPOS = 0x4000;
@@ -73,6 +77,30 @@ internal static unsafe partial class Native
         public uint Size;
         public Rect Monitor, Work;
         public uint Flags;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct WindowPlacement
+    {
+        public uint Length, Flags, ShowCommand;
+        public Point Minimized, Maximized;
+        public Rect Normal;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct PropertyKey { public Guid Format; public uint Id; }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct PropVariant { public ushort Type; private readonly ushort _1, _2, _3; public nint Value; private readonly nint _4; }
+
+    [ComImport, Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IPropertyStore
+    {
+        void GetCount(out uint count);
+        void GetAt(uint index, out PropertyKey key);
+        [PreserveSig] int GetValue(in PropertyKey key, out PropVariant value);
+        void SetValue(in PropertyKey key, in PropVariant value);
+        void Commit();
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -171,6 +199,75 @@ internal static unsafe partial class Native
     public static partial uint GetDpiForWindow(nint hwnd);
 
     [LibraryImport("user32")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool IsIconic(nint hwnd);
+
+    [LibraryImport("user32")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool IsWindowVisible(nint hwnd);
+
+    // Not in every version of Windows 10.
+    [LibraryImport("user32")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool IsWindowArranged(nint hwnd);
+
+    [LibraryImport("user32")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool GetWindowPlacement(nint hwnd, WindowPlacement* placement);
+
+    [LibraryImport("user32")]
+    private static partial nint MonitorFromWindow(nint hwnd, uint flags);
+
+    [LibraryImport("shcore")]
+    private static partial int GetDpiForMonitor(nint monitor, int type, uint* x, uint* y);
+
+    [LibraryImport("user32")]
+    public static partial nint GetForegroundWindow();
+
+    [LibraryImport("user32")]
+    private static partial nint GetAncestor(nint hwnd, uint flags);
+
+    [LibraryImport("user32")]
+    private static partial nint GetWindow(nint hwnd, uint command);
+
+    [LibraryImport("user32")]
+    private static partial uint GetWindowThreadProcessId(nint hwnd, uint* process);
+
+    [LibraryImport("user32")]
+    private static partial int GetWindowTextW(nint hwnd, char* text, int size);
+
+    [LibraryImport("user32")]
+    private static partial int GetClassNameW(nint hwnd, char* text, int size);
+
+    [LibraryImport("user32")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool EnumWindows(delegate* unmanaged<nint, nint, int> callback, nint data);
+
+    [LibraryImport("kernel32")]
+    private static partial nint OpenProcess(uint access, int inherit, uint process);
+
+    [LibraryImport("kernel32")]
+    private static partial int CloseHandle(nint handle);
+
+    [LibraryImport("kernel32")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool QueryFullProcessImageNameW(nint process, uint flags, char* name, uint* size);
+
+    [DllImport("shell32")]
+    private static extern int SHGetPropertyStoreForWindow(nint hwnd, in Guid id, out IPropertyStore? store);
+
+    [DllImport("ole32")]
+    private static extern int PropVariantClear(ref PropVariant value);
+
+    [LibraryImport("user32", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool RegisterHotKey(nint hwnd, int id, uint modifiers, uint key);
+
+    [LibraryImport("user32")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool UnregisterHotKey(nint hwnd, int id);
+
+    [LibraryImport("user32")]
     private static partial int GetWindowLongW(nint hwnd, int index);
 
     [LibraryImport("user32")]
@@ -191,6 +288,10 @@ internal static unsafe partial class Native
 
     public static nint HookWinEvents(uint min, uint max, WinEventProc proc) =>
         SetWinEventHook(min, max, 0, proc, 0, 0, WINEVENT_OUTOFCONTEXT);
+
+    /// <summary>Watches the windows of other programs only.</summary>
+    public static nint HookOtherWindows(uint min, uint max, WinEventProc proc) =>
+        SetWinEventHook(min, max, 0, proc, 0, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
 
     /// <summary>The window the user is dragging right now, or 0.</summary>
     public static nint GetWindowInMoveLoop()
@@ -250,6 +351,167 @@ internal static unsafe partial class Native
             : default;
 
         static bool IsPlausible(int inset) => inset is >= 0 and <= 48;
+    }
+
+    /// <summary>All top-level windows, hidden ones included, from front to back.</summary>
+    public static List<nint> GetTopLevelWindows()
+    {
+        var windows = new List<nint>();
+        var handle = GCHandle.Alloc(windows);
+        try
+        {
+            EnumWindows(&Add, GCHandle.ToIntPtr(handle));
+        }
+        finally
+        {
+            handle.Free();
+        }
+        return windows;
+
+        [UnmanagedCallersOnly]
+        static int Add(nint hwnd, nint data)
+        {
+            ((List<nint>)GCHandle.FromIntPtr(data).Target!).Add(hwnd);
+            return 1;
+        }
+    }
+
+    public static bool IsTopLevel(nint hwnd)
+    {
+        const uint root = 2;
+        return GetAncestor(hwnd, root) == hwnd;
+    }
+
+    /// <summary>
+    /// True for the main window of a program that the user can see and resize. Dialogs, menus,
+    /// tool windows and the windows of this program do not count.
+    /// </summary>
+    public static bool IsProgramWindow(nint hwnd)
+    {
+        const uint owner = 4;
+        return IsWindowVisible(hwnd) && IsTopLevel(hwnd) && GetWindow(hwnd, owner) == 0 && IsResizable(hwnd)
+            && (GetWindowLongW(hwnd, GWL_EXSTYLE) & WS_EX_TOOLWINDOW) == 0
+            && !IsCloaked(hwnd) && GetProcessId(hwnd) != Environment.ProcessId && GetTitle(hwnd) != "";
+    }
+
+    /// <summary>
+    /// A cloaked window counts as visible but is not on the screen. Windows does this to windows
+    /// on other virtual desktops and to Store apps that are still starting or suspended.
+    /// </summary>
+    public static bool IsCloaked(nint hwnd)
+    {
+        const uint cloaked = 14;
+        int value;
+        return DwmGetWindowAttribute(hwnd, cloaked, &value, sizeof(int)) == 0 && value != 0;
+    }
+
+    public static string GetTitle(nint hwnd)
+    {
+        const int size = 256;
+        char* text = stackalloc char[size];
+        return new string(text, 0, GetWindowTextW(hwnd, text, size));
+    }
+
+    public static string GetClass(nint hwnd)
+    {
+        const int size = 257;
+        char* text = stackalloc char[size];
+        return new string(text, 0, GetClassNameW(hwnd, text, size));
+    }
+
+    /// <summary>The path of the program that owns a window, or the identity of a Store app.</summary>
+    public static string? GetProgram(nint hwnd)
+    {
+        const uint queryLimitedInformation = 0x1000;
+        nint process = OpenProcess(queryLimitedInformation, 0, GetProcessId(hwnd));
+        if (process == 0)
+            return null;
+        string path;
+        try
+        {
+            uint size = 1024;
+            char* text = stackalloc char[(int)size];
+            if (!QueryFullProcessImageNameW(process, 0, text, &size))
+                return null;
+            path = new string(text, 0, (int)size);
+        }
+        finally
+        {
+            CloseHandle(process);
+        }
+        // One process owns the frames of all Store apps.
+        return path.EndsWith(@"\ApplicationFrameHost.exe", StringComparison.OrdinalIgnoreCase) ? GetAppId(hwnd) : path;
+    }
+
+    private static string? GetAppId(nint hwnd)
+    {
+        const ushort unicodeString = 31;
+        var appUserModelId = new PropertyKey { Format = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), Id = 5 };
+        if (SHGetPropertyStoreForWindow(hwnd, typeof(IPropertyStore).GUID, out var store) != 0 || store is null)
+            return null;
+        try
+        {
+            if (store.GetValue(appUserModelId, out var value) != 0)
+                return null;
+            string? id = value.Type == unicodeString ? Marshal.PtrToStringUni(value.Value) : null;
+            PropVariantClear(ref value);
+            return id;
+        }
+        finally
+        {
+            Marshal.ReleaseComObject(store);
+        }
+    }
+
+    private static uint GetProcessId(nint hwnd)
+    {
+        uint process;
+        GetWindowThreadProcessId(hwnd, &process);
+        return process;
+    }
+
+    /// <summary>True when Windows Snap put the window where it is.</summary>
+    public static bool IsArranged(nint hwnd)
+    {
+        try
+        {
+            return IsWindowArranged(hwnd);
+        }
+        catch (EntryPointNotFoundException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// The bounds of a window, or for one that is maximized, minimized or snapped, the bounds that
+    /// it had before.
+    /// </summary>
+    public static bool TryGetNormalRect(nint hwnd, out RectI rect)
+    {
+        if (!IsZoomed(hwnd) && !IsIconic(hwnd) && !IsArranged(hwnd))
+            return TryGetOuterRect(hwnd, out rect);
+
+        rect = default;
+        const uint nearest = 2;
+        var placement = new WindowPlacement { Length = (uint)sizeof(WindowPlacement) };
+        var info = new MonitorInfo { Size = (uint)sizeof(MonitorInfo) };
+        if (!GetWindowPlacement(hwnd, &placement) || !GetMonitorInfoW(MonitorFromWindow(hwnd, nearest), &info))
+            return false;
+        // These coordinates start at the work area, not at the edge of the monitor.
+        int x = info.Work.Left - info.Monitor.Left, y = info.Work.Top - info.Monitor.Top;
+        var normal = placement.Normal.ToRectI();
+        rect = new RectI(normal.Left + x, normal.Top + y, normal.Right + x, normal.Bottom + y);
+        return rect is { Width: > 0, Height: > 0 };
+    }
+
+    /// <summary>The scale of the monitor at a point, in dots per inch.</summary>
+    public static int GetDpiAt(PointI point)
+    {
+        const uint nearest = 2;
+        uint x, y;
+        nint monitor = MonitorFromPoint(new Point { X = point.X, Y = point.Y }, nearest);
+        return GetDpiForMonitor(monitor, 0, &x, &y) == 0 ? (int)x : 96;
     }
 
     public static bool IsResizable(nint hwnd) => ((uint)GetWindowLongW(hwnd, GWL_STYLE) & WS_THICKFRAME) != 0;
