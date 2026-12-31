@@ -1,0 +1,71 @@
+name: Demo recording
+
+on:
+  push:
+    branches: [claude/project-thread-m1hvpe]
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - name: Look at the desktop
+        shell: pwsh
+        run: |
+          mkdir out | Out-Null
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          Add-Type @'
+          using System; using System.Runtime.InteropServices; using System.Text;
+          public static class D {
+            [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] public struct M {
+              [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string N; public short sv, dv, sz, ex; public int f, x, y, o, fo; public short c, d, yr, tt, col;
+              [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string F; public short lp; public int bpp, w, h, df, hz, a, b, c1, d1, e, g, i, j; }
+            [DllImport("user32", CharSet = CharSet.Unicode)] static extern bool EnumDisplaySettingsW(string n, int i, ref M m);
+            [DllImport("user32", CharSet = CharSet.Unicode)] static extern int ChangeDisplaySettingsW(ref M m, int f);
+            public static string List() { var s = new StringBuilder(); var m = new M(); m.sz = (short)Marshal.SizeOf(m); for (int i = 0; EnumDisplaySettingsW(null, i, ref m); i++) s.Append(m.w + "x" + m.h + "@" + m.hz + " "); return s.ToString(); }
+            public static int Set(int w, int h) { var m = new M(); m.sz = (short)Marshal.SizeOf(m); EnumDisplaySettingsW(null, -1, ref m); m.w = w; m.h = h; m.f = 0x180000; return ChangeDisplaySettingsW(ref m, 0); }
+          }
+          '@
+          $r = @()
+          $r += (Get-CimInstance Win32_OperatingSystem | % { "$($_.Caption) $($_.BuildNumber) $($_.OSArchitecture)" })
+          $r += (Get-CimInstance Win32_VideoController | % { "$($_.Name) $($_.CurrentHorizontalResolution)x$($_.CurrentVerticalResolution)" })
+          $r += [D]::List()
+          $r += "set 1920x1080: $([D]::Set(1920,1080))"
+          $r += "ffmpeg: $((Get-Command ffmpeg -ErrorAction SilentlyContinue).Source)"
+          Start-Process notepad; Start-Process explorer C:\Windows\Web; Start-Process calc
+          Start-Sleep 12
+          $b = [Windows.Forms.SystemInformation]::VirtualScreen
+          $r += "screen $b"
+          $i = [Drawing.Bitmap]::new($b.Width, $b.Height)
+          [Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size)
+          $i.Save("$pwd\out\desktop.png")
+          $r | Tee-Object out\info.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.os }}
+          retention-days: 3
+          path: out
+
+  collect:
+    needs: record
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: recording
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f recording
+          git commit -m "Add trial recording"
+          git push
