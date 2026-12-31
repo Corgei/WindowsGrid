@@ -1,0 +1,45 @@
+22559 sync
+23761 scene place
+23761 say 1. Drag a window by its title bar
+24727 down L
+26377 say 2. Hold the right button and point at the first cell
+26889 down R
+29364 say 3. Release the right button and drag to the last cell
+29770 up R
+32774 say 4. Let go: the window fits the grid
+32774 up L
+34701 say The grid lies on top, so you always see the cells
+35582 down L
+36210 down R
+37275 up R
+38894 up L
+39935 say Your layout takes seconds
+40801 down L
+41460 down R
+42521 up R
+44122 up L
+46953 scene reset
+46953 say Ctrl+Alt+Backspace returns a window to its original size
+48574 down L
+48736 up L
+49161 down K
+50169 up K
+51997 down L
+52139 up L
+52563 down K
+53547 up K
+55372 down L
+55533 up L
+55971 down K
+56959 up K
+58974 end reset
+63033 scene settings-en
+63033 say Choose the grid size, colors, mouse buttons and keys
+65521 down L
+65682 up L
+68119 end settings-en
+72256 scene settings-vi
+72256 say Speaks English and Vietnamese
+75426 down L
+75618 up L
+78046 end settings-vi

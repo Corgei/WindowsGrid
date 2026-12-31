@@ -1,0 +1,23 @@
+{
+  "c:\\windows\\system#\\mspaint.exe|MSPaintApp": {
+    "left": 760,
+    "top": 330,
+    "width": 760,
+    "height": 480,
+    "dpi": 96
+  },
+  "c:\\windows\\system#\\notepad.exe|Notepad": {
+    "left": 560,
+    "top": 210,
+    "width": 640,
+    "height": 420,
+    "dpi": 96
+  },
+  "c:\\windows\\explorer.exe|CabinetWClass": {
+    "left": 240,
+    "top": 136,
+    "width": 1139,
+    "height": 600,
+    "dpi": 96
+  }
+}
