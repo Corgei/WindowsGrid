@@ -3,6 +3,11 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish, for example v1.0
+        required: true
 
 permissions:
   contents: write
@@ -15,7 +20,7 @@ jobs:
       run:
         shell: bash
     env:
-      TAG: ${{ github.ref_name }}
+      TAG: ${{ inputs.version || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -38,4 +43,4 @@ jobs:
           cd artifacts/app
           sha256sum WindowsGrid.exe > WindowsGrid.exe.sha256
           gh release create "$TAG" WindowsGrid.exe WindowsGrid.exe.sha256 \
-            --repo "$GITHUB_REPOSITORY" --title "WindowsGrid $TAG" --generate-notes
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "WindowsGrid $TAG" --generate-notes
