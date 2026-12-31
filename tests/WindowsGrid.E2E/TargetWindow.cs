@@ -5,9 +5,9 @@ internal sealed class TargetWindow : Form
 {
     private int _strayInputs;
 
-    private TargetWindow(Rectangle bounds)
+    private TargetWindow(Rectangle bounds, string title)
     {
-        Text = "WindowsGrid E2E target";
+        Text = title;
         StartPosition = FormStartPosition.Manual;
         Bounds = bounds;
         KeyPreview = true;
@@ -19,13 +19,13 @@ internal sealed class TargetWindow : Form
 
     public int StrayInputs => Volatile.Read(ref _strayInputs);
 
-    public static TargetWindow Open(Rectangle bounds)
+    public static TargetWindow Open(Rectangle bounds, string title = "WindowsGrid E2E target")
     {
         TargetWindow window = null!;
         using var ready = new ManualResetEventSlim();
         var thread = new Thread(() =>
         {
-            window = new TargetWindow(bounds);
+            window = new TargetWindow(bounds, title);
             window.Shown += (_, _) =>
             {
                 window.WindowHandle = window.Handle;

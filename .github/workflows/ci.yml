@@ -37,11 +37,11 @@ jobs:
       - name: Publish
         run: >
           dotnet publish src/WindowsGrid.App -c Release -r win-x64 --self-contained
-          -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o artifacts/app
+          -p:PublishSingleFile=true -o artifacts/app
       - name: Publish a newer version for the update test
         run: >
           dotnet publish src/WindowsGrid.App -c Release -r win-x64 --self-contained
-          -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:Version=99.0 -o artifacts/newer
+          -p:PublishSingleFile=true -p:Version=99.0 -o artifacts/newer
       - name: End-to-end test
         timeout-minutes: 8
         run: >

@@ -116,6 +116,28 @@ public static class Strings
     public static string Update_NotStarted => Get();
     public static string Update_Done => Get();
     public static string Update_RolledBack => Get();
+    public static string Settings_LayoutHotkey => Get();
+    public static string Tray_Layouts => Get();
+    public static string Tray_NoLayouts => Get();
+    public static string Tray_UndoLayout => Get();
+    public static string Tray_SaveLayout => Get();
+    public static string Tray_LayoutHotkey => Get();
+    public static string Tray_DeleteLayout => Get();
+    public static string Layout_Title => Get();
+    public static string Layout_SaveTitle => Get();
+    public static string Layout_Name => Get();
+    public static string Layout_DefaultName => Get();
+    public static string Layout_Windows => Get();
+    public static string Layout_Replace => Get();
+    public static string Layout_Delete => Get();
+    public static string Layout_WriteFailed => Get();
+    public static string Layout_Saved => Get();
+    public static string Layout_SavedMenu => Get();
+    public static string Layout_Done => Get();
+    public static string Layout_NothingMoved => Get();
+    public static string Layout_Missing => Get();
+    public static string Layout_Failed => Get();
+    public static string Layout_NoMonitor => Get();
 
     private static string Get([CallerMemberName] string name = "") =>
         Resources.GetString(name, _culture ?? CultureInfo.CurrentUICulture) ?? name;

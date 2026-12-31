@@ -147,31 +147,44 @@ public partial class SettingsWindow : Window
     {
         ResizeList.ItemsSource = _settings.ResizeInputs.Select(DisplayName).ToList();
         MoveList.ItemsSource = _settings.MoveInputs.Select(DisplayName).ToList();
-        HotkeyText.Text = Hotkey.TryParse(_settings.ResetHotkey, out var hotkey)
-            ? HotkeyListener.DisplayName(hotkey)
-            : Strings.Settings_HotkeyOff;
+        HotkeyText.Text = HotkeyName(_settings.ResetHotkey);
+        LayoutHotkeyText.Text = HotkeyName(_settings.LayoutHotkey);
     }
+
+    private static string HotkeyName(string value) =>
+        Hotkey.TryParse(value, out var hotkey) ? HotkeyListener.DisplayName(hotkey) : Strings.Settings_HotkeyOff;
 
     private void OnChangeHotkey(object sender, RoutedEventArgs e)
     {
         // The current hotkey must reach the dialog instead of resetting a window.
-        App.PauseHotkey();
+        App.PauseHotkeys();
         try
         {
             var dialog = new InputCaptureWindow(hotkey: true) { Owner = this };
             if (dialog.ShowDialog() == true)
-                _settings.ResetHotkey = dialog.Input!;
+            {
+                bool layout = sender == ChangeLayoutHotkeyButton;
+                if (dialog.Input == (layout ? _settings.ResetHotkey : _settings.LayoutHotkey))
+                    MessageBox.Show(this, Strings.Input_Conflict, "WindowsGrid");
+                else if (layout)
+                    _settings.LayoutHotkey = dialog.Input!;
+                else
+                    _settings.ResetHotkey = dialog.Input!;
+            }
         }
         finally
         {
-            App.ResumeHotkey();
+            App.ResumeHotkeys();
         }
         ShowInputs();
     }
 
     private void OnRemoveHotkey(object sender, RoutedEventArgs e)
     {
-        _settings.ResetHotkey = "";
+        if (sender == RemoveLayoutHotkeyButton)
+            _settings.LayoutHotkey = "";
+        else
+            _settings.ResetHotkey = "";
         ShowInputs();
     }
 

@@ -96,4 +96,26 @@ Nhấn Esc để hủy.</value></data>
   <data name="Update_NotStarted" xml:space="preserve"><value>Bản mới không khởi động được.</value></data>
   <data name="Update_Done" xml:space="preserve"><value>WindowsGrid đã được cập nhật lên {0}.</value></data>
   <data name="Update_RolledBack" xml:space="preserve"><value>Cập nhật không thành công nên WindowsGrid đã quay về {0}.</value></data>
+  <data name="Settings_LayoutHotkey" xml:space="preserve"><value>Bố cục: xếp lại cửa sổ theo bố cục đã chọn</value></data>
+  <data name="Tray_Layouts" xml:space="preserve"><value>Bố cục cửa sổ</value></data>
+  <data name="Tray_NoLayouts" xml:space="preserve"><value>Chưa lưu bố cục nào</value></data>
+  <data name="Tray_UndoLayout" xml:space="preserve"><value>Hoàn tác lần xếp vừa rồi</value></data>
+  <data name="Tray_SaveLayout" xml:space="preserve"><value>Lưu bố cục hiện tại...</value></data>
+  <data name="Tray_LayoutHotkey" xml:space="preserve"><value>Bố cục cho phím tắt</value></data>
+  <data name="Tray_DeleteLayout" xml:space="preserve"><value>Xóa bố cục</value></data>
+  <data name="Layout_Title" xml:space="preserve"><value>Bố cục cửa sổ</value></data>
+  <data name="Layout_SaveTitle" xml:space="preserve"><value>Lưu bố cục cửa sổ</value></data>
+  <data name="Layout_Name" xml:space="preserve"><value>_Tên</value></data>
+  <data name="Layout_DefaultName" xml:space="preserve"><value>Bố cục {0}</value></data>
+  <data name="Layout_Windows" xml:space="preserve"><value>Cửa sổ trong bố cục này</value></data>
+  <data name="Layout_Replace" xml:space="preserve"><value>Đã có bố cục tên "{0}". Thay thế bố cục đó?</value></data>
+  <data name="Layout_Delete" xml:space="preserve"><value>Xóa bố cục "{0}"?</value></data>
+  <data name="Layout_WriteFailed" xml:space="preserve"><value>Không lưu được bố cục.</value></data>
+  <data name="Layout_Saved" xml:space="preserve"><value>Đã lưu "{0}". Nhấn {1} để xếp lại theo bố cục này.</value></data>
+  <data name="Layout_SavedMenu" xml:space="preserve"><value>Đã lưu "{0}". Dùng menu này để xếp lại theo bố cục đó.</value></data>
+  <data name="Layout_Done" xml:space="preserve"><value>Đã xếp {0} trên {1} cửa sổ. Nhấp vào đây để hoàn tác.</value></data>
+  <data name="Layout_NothingMoved" xml:space="preserve"><value>Không xếp được cửa sổ nào trong {0} cửa sổ.</value></data>
+  <data name="Layout_Missing" xml:space="preserve"><value>Chưa mở: {0}.</value></data>
+  <data name="Layout_Failed" xml:space="preserve"><value>Không di chuyển được: {0}.</value></data>
+  <data name="Layout_NoMonitor" xml:space="preserve"><value>Thuộc màn hình chưa kết nối: {0}.</value></data>
 </root>

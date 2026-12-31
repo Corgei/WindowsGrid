@@ -38,6 +38,36 @@ internal static unsafe class Desktop
     [DllImport("user32")]
     private static extern int IsWindowVisible(nint hwnd);
 
+    [DllImport("user32")]
+    private static extern int EnumWindows(delegate* unmanaged<nint, nint, int> callback, nint data);
+
+    [DllImport("user32")]
+    private static extern uint GetWindowThreadProcessId(nint hwnd, uint* process);
+
+    [DllImport("user32")]
+    private static extern int PostMessageW(nint hwnd, uint message, nint wParam, nint lParam);
+
+    /// <summary>
+    /// Opens the menu of the notification area icon at the mouse, as a right click on the icon does.
+    /// The icon itself can be hidden behind the overflow arrow.
+    /// </summary>
+    public static void OpenTrayMenu(int process)
+    {
+        EnumWindows(&Click, process);
+
+        [UnmanagedCallersOnly]
+        static int Click(nint hwnd, nint process)
+        {
+            // Only the hidden window of the icon understands this message of Windows Forms.
+            const uint trayMouseMessage = 0x400 + 1024, rightUp = 0x205;
+            uint owner;
+            GetWindowThreadProcessId(hwnd, &owner);
+            if (owner == process)
+                PostMessageW(hwnd, trayMouseMessage, 0, (nint)rightUp);
+            return 1;
+        }
+    }
+
     /// <summary>The visible window with a title, or 0.</summary>
     public static nint FindWindow(string title)
     {

@@ -41,6 +41,13 @@ public class SettingsTests
     }
 
     [Fact]
+    public void Two_commands_never_share_a_hotkey()
+    {
+        Assert.Equal("Ctrl+Alt+Key:36", Settings.Parse("""{ "layoutHotkey": "Key:1" }""").LayoutHotkey);
+        Assert.Equal("", Settings.Parse("""{ "resetHotkey": "Ctrl+Alt+Key:36" }""").LayoutHotkey);
+    }
+
+    [Fact]
     public void Saves_and_loads_a_file()
     {
         string path = Path.Combine(Path.GetTempPath(), $"wg-{Guid.NewGuid():N}.json");

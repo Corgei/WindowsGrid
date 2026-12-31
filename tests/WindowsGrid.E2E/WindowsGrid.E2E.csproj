@@ -10,4 +10,8 @@
   <ItemGroup>
     <ProjectReference Include="../../src/WindowsGrid.Core/WindowsGrid.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- For UI Automation, which finds the buttons and menu items. -->
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App" />
+  </ItemGroup>
 </Project>

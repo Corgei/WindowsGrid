@@ -23,7 +23,7 @@ chạy, không cần cài đặt. Chương trình chưa có chữ ký số nên 
 | --- | --- |
 | Hệ điều hành | Windows 11, 64-bit (x64) |
 | .NET | Không cần cài; tệp tải về đã có sẵn |
-| Dung lượng đĩa | Khoảng 70 MB; khi cập nhật cần thêm tạm thời tối đa 210 MB |
+| Dung lượng đĩa | Khoảng 150 MB (70 MB với bản v1.2 trở về trước); khi cập nhật cần thêm tạm thời tối đa 450 MB |
 | Quyền | Tài khoản người dùng thường; không cần quyền quản trị |
 | Thiết bị nhập | Chuột có nút trái và nút phải; có thể dùng một phím thay cho nút phải |
 | Internet | Chỉ cần cho việc cập nhật, không bắt buộc |
@@ -71,6 +71,27 @@ mọi cửa sổ đang mở.
   kéo tay để đổi kích thước thì không biết được giá trị ban đầu, và cửa sổ được giữ nguyên.
 - Có thể đổi hoặc bỏ phím tắt này trong phần cài đặt.
 
+### Lưu và khôi phục bố cục cửa sổ
+
+Từ v1.3, WindowsGrid có thể đưa mọi cửa sổ đang mở về đúng chỗ cùng một lúc.
+
+1. Sắp xếp các cửa sổ theo ý bạn.
+2. Trong menu của biểu tượng ở khay hệ thống, chọn *Bố cục cửa sổ* > *Lưu bố cục hiện tại...* Đặt tên và bỏ chọn
+   những cửa sổ bạn không muốn lưu.
+3. Khi cần, nhấn **Ctrl+Alt+Home** hoặc chọn tên bố cục trong menu đó. *Hoàn tác lần xếp vừa rồi* đưa các cửa sổ
+   về chỗ trước khi xếp.
+
+- Có thể lưu nhiều bố cục, ví dụ một cho văn phòng và một cho riêng laptop. Mục *Bố cục cho phím tắt* chọn bố cục
+  mà phím tắt sẽ dùng. Có thể đổi phím tắt trong phần cài đặt; khi chưa lưu bố cục nào, phím này vẫn để cho
+  chương trình khác dùng.
+- Chỉ những cửa sổ đang mở được di chuyển. WindowsGrid không tự mở ứng dụng, chỉ báo ứng dụng nào chưa mở.
+- Nhiều cửa sổ của cùng một ứng dụng được phân biệt bằng tiêu đề. Nếu tiêu đề đã đổi, ví dụ trình duyệt sau khi
+  khởi động lại, hai cửa sổ có thể đổi chỗ cho nhau.
+- Khi độ phân giải hoặc tỷ lệ hiển thị thay đổi, cửa sổ giữ nguyên tỷ lệ trên màn hình. Cửa sổ thuộc màn hình chưa
+  kết nối được giữ nguyên.
+- Không bao gồm cửa sổ trên desktop ảo khác. Cửa sổ xếp bằng Windows Snap trở về đúng chỗ nhưng không còn thuộc
+  nhóm Snap.
+
 ## Tính năng
 
 - Lưới từ 1 x 1 đến 64 x 64 ô, mặc định 12 x 6, tự đổi chiều trên màn hình dọc
@@ -80,6 +101,7 @@ mọi cửa sổ đang mở.
 - Giao diện tiếng Anh và tiếng Việt (từ v1.1), theo ngôn ngữ của Windows hoặc do bạn chọn
 - Chạy ngay không cần cài; cũng có thể tự cài cho người dùng hiện tại mà không cần quyền quản trị
 - Đưa cửa sổ về kích thước ban đầu (từ v1.2)
+- Lưu bố cục cửa sổ và khôi phục bằng một phím tắt (từ v1.3)
 - Báo khi có phiên bản mới trên GitHub. Từ v1.2 có thể tự cài bản mới, và luôn hỏi bạn trước
 
 ## Giới hạn
@@ -105,8 +127,9 @@ chưa có chữ ký số. Nếu thư mục chứa chương trình không cho ghi
 
 WindowsGrid theo dõi chuột và bàn phím ở mức hệ thống để nhận ra thao tác. Dữ liệu này không được lưu lại hay gửi
 đi đâu. Để đưa cửa sổ về kích thước ban đầu, WindowsGrid lưu đường dẫn của các ứng dụng cùng kích thước và vị trí
-cửa sổ của chúng trong tệp `original-sizes.json` cạnh tệp cài đặt. Tệp này không rời khỏi máy của bạn. Chỉ có hai
-loại kết nối mạng: kiểm tra bản mới tại `api.github.com`, có thể tắt, và tải bản mới từ `github.com` khi bạn yêu cầu.
+cửa sổ của chúng trong tệp `original-sizes.json` cạnh tệp cài đặt. Bố cục đã lưu nằm trong `layouts.json` ở cùng thư mục,
+và chỉ chứa tiêu đề cửa sổ khi một ứng dụng có nhiều cửa sổ trong bố cục; tiêu đề được mã hóa theo tài khoản
+Windows của bạn. Các tệp này không rời khỏi máy của bạn. Chỉ có hai loại kết nối mạng: kiểm tra bản mới tại `api.github.com`, có thể tắt, và tải bản mới từ `github.com` khi bạn yêu cầu.
 
 ## Đóng góp
 

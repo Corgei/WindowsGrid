@@ -23,7 +23,7 @@ run it. No installation is needed. The program is not signed, so Windows SmartSc
 | --- | --- |
 | Operating system | Windows 11, 64-bit (x64) |
 | .NET | Not needed; the download includes it |
-| Disk space | About 70 MB; an update needs up to 210 MB more for a moment |
+| Disk space | About 150 MB (70 MB up to v1.2); an update needs up to 450 MB more for a moment |
 | Permissions | A standard user account; no administrator rights |
 | Input | A mouse with left and right buttons; a keyboard key can replace the right button |
 | Internet | Only for updates, which are optional |
@@ -72,6 +72,27 @@ size*, for every open window.
   Windows Snap changed it. If only you resized it by hand, the original is not known and nothing changes.
 - The shortcut can be changed or removed in the settings.
 
+### Save and restore a window layout
+
+From v1.3, WindowsGrid can bring all your open windows back to their places at once.
+
+1. Arrange your windows.
+2. Choose *Window layouts* > *Save current layout...* in the menu of the notification area icon. Give the layout
+   a name and clear the windows that you do not want in it.
+3. Later, press **Ctrl+Alt+Home** or choose the layout in the same menu. *Undo last arrangement* returns the
+   windows to where they were.
+
+- You can save several layouts, for example one for the office and one for the laptop alone. *Layout for the
+  shortcut* selects the one that the shortcut restores. The shortcut can be changed in the settings, and stays
+  free for other programs until you save a layout.
+- Only windows that are open are moved. WindowsGrid does not start programs, and tells you which are missing.
+- Several windows of one program are told apart by their titles. If the titles have changed, for example in a
+  browser after a restart, two of them can swap places.
+- On another resolution or scale the windows keep their share of the screen. Windows on a monitor that is not
+  connected stay where they are.
+- Windows on other virtual desktops are not included. Windows placed with Windows Snap return to the same
+  place, but no longer as a snap group.
+
 ## Features
 
 - Grid from 1 x 1 to 64 x 64 cells, 12 x 6 by default, swapped on portrait monitors
@@ -81,6 +102,7 @@ size*, for every open window.
 - Interface in English and Vietnamese (from v1.1); follows the language of Windows unless you choose one
 - Portable; can also install itself for the current user, without administrator rights
 - Returns windows to their original size (from v1.2)
+- Saves window layouts and restores them with one shortcut (from v1.3)
 - Notice when a new version is published on GitHub. From v1.2 it can install the new version; it always asks
   first
 
@@ -109,7 +131,9 @@ not signed. If the folder of the program is read-only, WindowsGrid offers the do
 
 Low-level mouse and keyboard hooks detect the gesture. Input is neither stored nor sent anywhere.
 To return windows to their original size, WindowsGrid keeps the paths of programs and the bounds of their
-windows in `original-sizes.json` beside the settings. This file never leaves your computer.
+windows in `original-sizes.json` beside the settings. Saved layouts are in `layouts.json` in the same folder. They
+contain the title of a window only when a program has several windows in the layout. The titles are encrypted
+for your Windows account. These files never leave your computer.
 The only network requests are the update check at `api.github.com`, which can be turned off, and the download
 of a new version from `github.com` when you ask for it.
 
@@ -123,7 +147,7 @@ dotnet test tests/WindowsGrid.Core.Tests
 dotnet publish src/WindowsGrid.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o artifacts/app
 ```
 
-The end-to-end test takes over the mouse for about a minute:
+The end-to-end test takes over the mouse for about two minutes:
 
 ```powershell
 dotnet run --project tests/WindowsGrid.E2E -- artifacts/app/WindowsGrid.exe artifacts/e2e
@@ -134,7 +158,7 @@ To test the update as well, publish a second build with `-p:Version=99.0 -o arti
 
 | Project | Contents |
 | --- | --- |
-| `src/WindowsGrid.Core` | Grid, gesture, settings, original sizes, updates and interface texts. No Windows dependencies. |
+| `src/WindowsGrid.Core` | Grid, gesture, settings, original sizes, layouts, updates and interface texts. No Windows dependencies. |
 | `src/WindowsGrid.App` | Input hooks, window control, overlay, notification area icon and dialogs. |
 | `tests/WindowsGrid.Core.Tests` | Unit tests. |
 | `tests/WindowsGrid.E2E` | Performs the gestures on a real desktop. |
